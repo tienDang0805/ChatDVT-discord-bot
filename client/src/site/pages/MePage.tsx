@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, X } from 'lucide-react';
+import { ArrowUpRight, Download, Github, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../../shared/hooks/usePageMeta';
 import { usePageTracker } from '../../shared/hooks/usePageTracker';
@@ -48,7 +48,14 @@ export function MePage() {
             : <>Mình là Tiến. Mình làm ứng dụng mobile cho doanh nghiệp, từ phát triển tính năng đến debug trên thiết bị thật. Ngoài giờ, mình phát triển ChatDVT và viết về những gì học được khi làm sản phẩm.</>}</p>
           <div className="me-hero-actions">
             <a className="me-button me-button-primary" href="#experience">{en ? 'View experience' : 'Xem kinh nghiệm'}</a>
-            <a className="me-text-link" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
+            <a className="me-button" href="/downloads/Dang_Van_Tien_CV_Public.pdf" download>
+              <Download size={17} aria-hidden="true" />
+              {en ? 'View CV' : 'Xem CV'}
+            </a>
+            <a className="me-text-link" href={profile.github} target="_blank" rel="noreferrer">
+              <Github size={17} aria-hidden="true" />
+              GitHub
+            </a>
           </div>
         </div>
         <div className="me-focus" id="technologies">
