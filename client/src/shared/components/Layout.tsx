@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, ScrollText, Settings, Bot, LogOut, Moon, Sun, Menu, X, Heart, BrainCircuit, MessageCircle, Newspaper, Facebook } from 'lucide-react';
+import { LayoutDashboard, ScrollText, Settings, Bot, LogOut, Moon, Sun, Menu, X, Heart, BrainCircuit, MessageCircle, Newspaper, Facebook, Bell } from 'lucide-react';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import api from '../api';
@@ -128,6 +128,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
 
         <nav className="min-h-0 flex-1 space-y-2 mt-4 md:mt-0 overflow-y-auto overscroll-contain pr-1">
           <NavItem to="/admin" icon={LayoutDashboard} label={t('nav.dashboard')} onClick={() => setIsMobileMenuOpen(false)} />
+          <NavItem to="/admin/notifications" icon={Bell} label={t('nav.notifications')} onClick={() => setIsMobileMenuOpen(false)} />
           <NavItem to="/admin/prompts" icon={ScrollText} label={t('nav.prompts')} onClick={() => setIsMobileMenuOpen(false)} />
           <NavItem to="/admin/users" icon={Bot} label={t('nav.users')} onClick={() => setIsMobileMenuOpen(false)} />
           <NavItem to="/admin/pets" icon={Bot} label={t('nav.pets')} onClick={() => setIsMobileMenuOpen(false)} />

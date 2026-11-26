@@ -30,6 +30,7 @@ export const resources = {
     },
     admin: {
       nav: {
+        notifications: 'Thông báo',
         dashboard: 'Tổng quan', prompts: 'Prompts', users: 'Quản lý người dùng', pets: 'Pet Hub', couples: 'Hệ thống Cặp Đôi', quiz: 'Web Quiz (Public)',
         identity: 'Danh tính người dùng', control: 'Trung tâm điều khiển', logs: 'Lịch sử chat', settings: 'Danh tính & Cấu hình', webPrompt: 'Web Chat Prompt', facebookPrompt: 'FB Chat Prompt', blog: 'Blog',
       },
@@ -82,6 +83,7 @@ export const resources = {
     },
     admin: {
       nav: {
+        notifications: 'Notifications',
         dashboard: 'Dashboard', prompts: 'Prompts', users: 'User Management', pets: 'Pet Hub', couples: 'Couple System', quiz: 'Web Quiz (Public)',
         identity: 'User Identity', control: 'Control Center', logs: 'Chat Logs', settings: 'Identity & Config', webPrompt: 'Web Chat Prompt', facebookPrompt: 'FB Chat Prompt', blog: 'Blog',
       },

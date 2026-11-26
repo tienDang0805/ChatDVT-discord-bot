@@ -58,6 +58,31 @@ model GuildConfig {
   updatedAt     DateTime @updatedAt
 }
 
+model RikiClassMonitor {
+  channelId     String            @id
+  initializedAt DateTime          @default(now())
+  notices       RikiClassNotice[]
+}
+
+model RikiNotificationSetting {
+  id        Int      @id
+  enabled   Boolean
+  guildId   String
+  channelId String
+  updatedAt DateTime @updatedAt
+}
+
+model RikiClassNotice {
+  channelId String
+  classId   Int
+  state     String
+  messageId String?
+  createdAt DateTime         @default(now())
+  monitor   RikiClassMonitor @relation(fields: [channelId], references: [channelId], onDelete: Cascade)
+
+  @@id([channelId, classId])
+}
+
 model BotConfig {
   id            Int      @id @default(autoincrement())
   key           String   @unique // 'global'

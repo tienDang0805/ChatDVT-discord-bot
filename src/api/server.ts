@@ -323,6 +323,7 @@ app.use((req, res, next) => {
 
 import weatherRoutes from './routes/weather';
 import adminRoutes from './routes/admin';
+import rikiNotificationRoutes from './routes/riki-notifications';
 import botDataRoutes from './routes/bot-data';
 import webQuizRoutes from './routes/web-quiz';
 import musicRoutes from './routes/music';
@@ -332,6 +333,7 @@ import deeplinkRoutes from './routes/deeplink';
 import blogRoutes from './routes/blog';
 app.use('/api', weatherRoutes);
 app.use('/api', adminRoutes);
+app.use('/api', rikiNotificationRoutes);
 app.use('/api', botDataRoutes);
 app.use('/api', webQuizRoutes);
 app.use('/api', musicRoutes);

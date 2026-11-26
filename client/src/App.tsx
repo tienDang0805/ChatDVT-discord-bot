@@ -91,6 +91,7 @@ const Logs = lazy(() => import('./features/admin/logs/pages/Logs').then(m => ({ 
 const Prompts = lazy(() => import('./features/admin/prompts/pages/Prompts').then(m => ({ default: m.Prompts })));
 const ControlCenter = lazy(() => import('./features/admin/control-center/pages/ControlCenter').then(m => ({ default: m.ControlCenter })));
 const Settings = lazy(() => import('./features/admin/settings/pages/Settings').then(m => ({ default: m.Settings })));
+const Notifications = lazy(() => import('./features/admin/notifications/pages/Notifications').then(m => ({ default: m.Notifications })));
 const Pets = lazy(() => import('./features/admin/pets-admin/pages/Pets').then(m => ({ default: m.Pets })));
 const UserManagement = lazy(() => import('./features/admin/user-management/pages/UserManagement').then(m => ({ default: m.UserManagement })));
 const Identity = lazy(() => import('./features/admin/identity/pages/Identity').then(m => ({ default: m.Identity })));
@@ -246,6 +247,7 @@ function App({ initialPage }: { initialPage?: { pathname: string; Component: Com
                     <Route path="/pets" element={<Pets />} />
                     <Route path="/logs" element={<Logs />} />
                     <Route path="/settings" element={<Settings />} />
+                    <Route path="/notifications" element={<Notifications />} />
                     <Route path="/web-chat-prompt" element={<WebChatPrompt />} />
                     <Route path="/facebook-chat-prompt" element={<FacebookChatPrompt />} />
                     <Route path="/blog" element={<BlogManager />} />

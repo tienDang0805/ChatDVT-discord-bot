@@ -101,6 +101,15 @@ export const resetGameData = async (userId: string) => {
 };
 
 export const getGuilds = async () => (await api.get('/guilds')).data;
+export type RikiNotificationSettings = { enabled: boolean; guildId: string; channelId: string };
+export type RikiNotificationChannel = { id: string; name: string; category: string | null };
+const rikiNotificationsPath = '/admin/notifications/riki';
+export const getRikiNotificationSettings = async () =>
+    (await api.get<RikiNotificationSettings | null>(rikiNotificationsPath)).data;
+export const getRikiNotificationChannels = async (guildId: string) =>
+    (await api.get<RikiNotificationChannel[]>(`${rikiNotificationsPath}/guilds/${guildId}/channels`)).data;
+export const saveRikiNotificationSettings = async (settings: RikiNotificationSettings) =>
+    (await api.put<RikiNotificationSettings>(rikiNotificationsPath, settings)).data;
 export const getTopUsers = async () => (await api.get('/stats/users')).data;
 export const getActivityHistory = async () => (await api.get('/stats/activity-history')).data;
 export const getUsageDistribution = async () => (await api.get('/stats/usage-distribution')).data;

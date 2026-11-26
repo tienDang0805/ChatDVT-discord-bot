@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import cron from 'node-cron';
 import { NasaService } from '../services/nasa';
+import { startRikiClassMonitor } from '../services/riki-class-monitor';
 import { isCommandDisabled } from '../../config/command-flags';
 
 let lastAnnouncedWeek = -1;
@@ -54,6 +55,7 @@ async function checkFridayAnnouncement(client: Client) {
 
 export async function handleReady(client: Client) {
     client.user?.setActivity('Nần ná na na anh Đặng Văn Tiến ,....', { type: ActivityType.Listening });
+    startRikiClassMonitor(client);
 
     if (!isCommandDisabled('claim_rank')) {
         setInterval(() => checkFridayAnnouncement(client), 60 * 1000);
