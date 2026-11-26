@@ -14,20 +14,17 @@ const layers = [
 const clamp = (value: number, low = 0, high = 1) => Math.min(high, Math.max(low, value));
 
 /** One fixed 3D scene; frame values are updated directly, without React renders. */
-export function ScrollLayerBackdrop({ page = 'home', path = '/' }: { page?: string; path?: string }) {
+export function ScrollLayerBackdrop() {
   const { enabled } = useSiteMotion();
   const root = useRef<HTMLDivElement>(null), camera = useRef<HTMLDivElement>(null);
   const planes = useRef<(HTMLDivElement | null)[]>([]);
-  const quiet = page === 'chat' || path.includes('/blog/') || path.includes('cicd-visualizer');
 
   useEffect(() => {
-    if (quiet) return;
     const scene = root.current, rig = camera.current;
     if (!scene || !rig) return;
-    let frame = 0, previous = 0, anchors: number[] = [], travel = 1;
+    let frame = 0, previous = 0, anchors: number[] = [];
     let target = 0, progress = 0, pointerX = 0, pointerY = 0, x = 0, y = 0;
     let hasDrawn = false;
-    const home = page === 'home';
     const main = document.getElementById('site-main');
     const fine = matchMedia('(pointer: fine)');
     const measure = () => {
@@ -41,18 +38,13 @@ export function ScrollLayerBackdrop({ page = 'home', path = '/' }: { page?: stri
                 window.innerHeight * 0.42
             )
       );
-      travel = Math.max(window.innerHeight * 1.15, (main?.scrollHeight ?? 0) - window.innerHeight * 0.35);
     };
     const sample = () => {
       target = 0;
-      if (home) {
-        for (let i = 0; i < anchors.length - 1; i++) {
-          if (window.scrollY >= anchors[i]) {
-            target = i + clamp((window.scrollY - anchors[i]) / Math.max(1, anchors[i + 1] - anchors[i]));
-          }
+      for (let i = 0; i < anchors.length - 1; i++) {
+        if (window.scrollY >= anchors[i]) {
+          target = i + clamp((window.scrollY - anchors[i]) / Math.max(1, anchors[i + 1] - anchors[i]));
         }
-      } else {
-        target = clamp(window.scrollY / travel) * 4;
       }
       target = Math.min(3.75, target);
       if (!enabled) target = Math.floor(target);
@@ -71,7 +63,7 @@ export function ScrollLayerBackdrop({ page = 'home', path = '/' }: { page?: stri
       scene.dataset.progress = progress.toFixed(3);
       const heroThreshold = Math.max(240, (anchors[1] || 600) * 0.48);
       const revealSpan = Math.max(220, (anchors[1] || 600) * 0.45);
-      const revealValue = home ? clamp((window.scrollY - heroThreshold) / revealSpan) : 1;
+      const revealValue = clamp((window.scrollY - heroThreshold) / revealSpan);
       scene.style.setProperty('--scene-reveal', String(revealValue));
       rig.style.transform = `rotateX(${52 + y * 4}deg) rotateY(${-10 + x * 7}deg) rotateZ(${-28 + x * 2 + progress * 0.9}deg)`;
       planes.current.forEach((plane, i) => {
@@ -135,12 +127,10 @@ export function ScrollLayerBackdrop({ page = 'home', path = '/' }: { page?: stri
     };
     const observer = new ResizeObserver(resize);
     if (main) observer.observe(main);
-    if (home) {
-      layers.forEach((layer) => {
-        const section = document.getElementById(layer.id);
-        if (section) observer.observe(section);
-      });
-    }
+    layers.forEach((layer) => {
+      const section = document.getElementById(layer.id);
+      if (section) observer.observe(section);
+    });
     resize();
     visibility();
     window.addEventListener('scroll', scroll, { passive: true });
@@ -157,13 +147,13 @@ export function ScrollLayerBackdrop({ page = 'home', path = '/' }: { page?: stri
       document.removeEventListener('pointerleave', leave);
       document.removeEventListener('visibilitychange', visibility);
     };
-  }, [enabled, page, path, quiet]);
+  }, [enabled]);
 
   return (
     <div
       ref={root}
-      className={'site-depth-scene' + (quiet ? ' site-depth-scene--quiet' : '')}
-      style={{ '--scene-reveal': page === 'home' ? 0 : 1 } as CSSProperties}
+      className="site-depth-scene"
+      style={{ '--scene-reveal': 0 } as CSSProperties}
       data-motion={enabled ? 'on' : 'off'}
       data-visible="true"
       aria-hidden="true"
@@ -171,54 +161,50 @@ export function ScrollLayerBackdrop({ page = 'home', path = '/' }: { page?: stri
       {...({ inert: '' } as Record<string, string>)}
     >
       <div className="scene-atmosphere" />
-      {!quiet && (
-        <>
-          <div className="scene-dust">
-            {Array.from({ length: 12 }, (_, i) => (
-              <i
-                key={i}
-                style={{
-                  left: `${42 + ((i * 23) % 57)}%`,
-                  top: `${8 + ((i * 17) % 83)}%`,
-                  animationDelay: `${-i * 1.7}s`,
-                  animationDuration: `${13 + (i % 5) * 3}s`,
+      <div className="scene-dust">
+        {Array.from({ length: 12 }, (_, i) => (
+          <i
+            key={i}
+            style={{
+              left: `${42 + ((i * 23) % 57)}%`,
+              top: `${8 + ((i * 17) % 83)}%`,
+              animationDelay: `${-i * 1.7}s`,
+              animationDuration: `${13 + (i % 5) * 3}s`,
+            }}
+          />
+        ))}
+      </div>
+      <div className="scene-perspective">
+        <div className="scene-float">
+          <div ref={camera} className="scene-camera">
+            <div className="scene-foundation" />
+            {layers.map((layer, i) => (
+              <div
+                key={layer.id}
+                ref={(el) => {
+                  planes.current[i] = el;
                 }}
-              />
+                className={'scene-glass scene-glass--' + i}
+                style={{ transform: `translateZ(${-i * 86}px)` }}
+              >
+                <div className="scene-glass-header">
+                  <span data-scene-label={layer.name}>
+                    <i />
+                  </span>
+                  <small data-scene-index={`0${i + 1}`} />
+                </div>
+                <SceneSurface index={i} />
+                <div className="scene-glass-footer">
+                  <span data-scene-foot={layer.foot} />
+                  <i />
+                  <i />
+                  <i />
+                </div>
+              </div>
             ))}
           </div>
-          <div className="scene-perspective">
-            <div className="scene-float">
-              <div ref={camera} className="scene-camera">
-                <div className="scene-foundation" />
-                {layers.map((layer, i) => (
-                  <div
-                    key={layer.id}
-                    ref={(el) => {
-                      planes.current[i] = el;
-                    }}
-                    className={'scene-glass scene-glass--' + i}
-                    style={{ transform: `translateZ(${-i * 86}px)` }}
-                  >
-                    <div className="scene-glass-header">
-                      <span data-scene-label={layer.name}>
-                        <i />
-                      </span>
-                      <small data-scene-index={`0${i + 1}`} />
-                    </div>
-                    <SceneSurface index={i} />
-                    <div className="scene-glass-footer">
-                      <span data-scene-foot={layer.foot} />
-                      <i />
-                      <i />
-                      <i />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </>
-      )}
+        </div>
+      </div>
       <div className="scene-reading-shade" />
     </div>
   );

@@ -1,22 +1,21 @@
 import { useRef, useState } from 'react';
-import { BrainCircuit, FileText, Gamepad2, Image, MessageCircle, Settings } from 'lucide-react';
+import { ArrowDown, ArrowRight, ChevronDown, FileText, Gamepad2, Image, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../../shared/hooks/usePageMeta';
 import { usePageTracker } from '../../shared/hooks/usePageTracker';
 import { Mascot } from '../components/Mascot';
 import { ProductProof } from '../components/ProductProof';
-import { PageIntro } from '../components/PageIntro';
 import { SiteLayout } from '../components/SiteLayout';
 import { useLanguage } from '../../shared/i18n/LanguageContext';
 import { CHATDVT_META, CHATDVT_HISTORY_PATH } from '../../../../src/shared/chatdvt';
+import { CHATDVT_SOURCE_URL } from '../../../../src/shared/siteIdentity';
 
 const INVITE_URL = 'https://discord.com/oauth2/authorize?client_id=1376397644238426173&permissions=277025441856&integration_type=0&scope=bot+applications.commands';
-const SOURCE_URL = 'https://github.com/tienDang0805/ChatDVT-discord-bot';
 
 const capabilities = [
   {
     icon: MessageCircle,
-    title: 'Chat trong channel',
+    title: 'Hỏi AI ngay trong kênh',
     text: 'Mention @ChatDVT rồi đặt câu hỏi. Bot dùng các tin nhắn trước đó làm ngữ cảnh.',
   },
   {
@@ -26,8 +25,8 @@ const capabilities = [
   },
   {
     icon: FileText,
-    title: 'Tóm tắt và ghi nhớ',
-    text: 'Tóm tắt các tin nhắn gần nhất, tạo identity và xem hồ sơ AI của thành viên trong server.',
+    title: 'Theo kịp cuộc trò chuyện',
+    text: 'Dùng /sum để nắm ý chính của những tin nhắn gần đây khi bạn vừa quay lại kênh.',
   },
   {
     icon: Gamepad2,
@@ -37,10 +36,10 @@ const capabilities = [
 ];
 
 const capabilitiesEn = [
-  { icon: MessageCircle, title: 'Chat inside any channel', text: 'Mention @ChatDVT and ask a question. The bot keeps context so the conversation stays coherent.' },
+  { icon: MessageCircle, title: 'Ask AI in the channel', text: 'Mention @ChatDVT and ask a question. The bot keeps context so the conversation stays coherent.' },
   { icon: Image, title: 'Understand images and video', text: 'Attach an image or video with your question and the bot can describe, analyze, and explain it.' },
-  { icon: FileText, title: 'Summarize and remember', text: 'Summarize recent messages, create an identity, and view AI profiles for members in your server.' },
-  { icon: Gamepad2, title: 'Quick, approachable mini games', text: 'Play Quiz, Wordle, Code Challenge, or compare cultivation rankings directly in Discord.' },
+  { icon: FileText, title: 'Catch up on the conversation', text: 'Use /sum to get the main points from recent messages when you return to a busy channel.' },
+  { icon: Gamepad2, title: 'Play together in Discord', text: 'Play Quiz, Wordle, Code Challenge, or compare cultivation rankings directly in Discord.' },
 ];
 
 const steps = [
@@ -66,8 +65,6 @@ const stepsEn = [
 
 const commandGroups = [
   {
-    icon: BrainCircuit,
-    eyebrow: 'CHAT & TIỆN ÍCH',
     title: 'Chat, tóm tắt, hồ sơ',
     description: 'Lệnh chat AI, tóm tắt tin nhắn và xem hồ sơ thành viên.',
     commands: [
@@ -81,8 +78,6 @@ const commandGroups = [
     ],
   },
   {
-    icon: Gamepad2,
-    eyebrow: 'MINI GAME',
     title: 'Game ngắn cho cả kênh',
     description: 'Quiz, Wordle và Code Challenge chơi ngay trong Discord.',
     commands: [
@@ -97,8 +92,6 @@ const commandGroups = [
     ],
   },
   {
-    icon: Settings,
-    eyebrow: 'DÀNH CHO ADMIN',
     title: 'Cấu hình cho từng server',
     description: 'Nhóm lệnh quản trị chỉ dành cho người có quyền phù hợp.',
     commands: [
@@ -115,8 +108,6 @@ const commandGroups = [
 
 const commandGroupsEn = [
   {
-    icon: BrainCircuit,
-    eyebrow: 'CHAT & UTILITIES',
     title: 'Ask, summarize, and create profiles',
     description: 'Commands for AI chat and contextual information in your server.',
     commands: [
@@ -130,8 +121,6 @@ const commandGroupsEn = [
     ],
   },
   {
-    icon: Gamepad2,
-    eyebrow: 'MINI GAMES',
     title: 'Short games for the whole channel',
     description: 'Easy to start, quick to finish, and no complicated system to learn.',
     commands: [
@@ -146,8 +135,6 @@ const commandGroupsEn = [
     ],
   },
   {
-    icon: Settings,
-    eyebrow: 'FOR ADMINS',
     title: 'Configure the bot for your server',
     description: 'Administration commands available only to members with the appropriate permissions.',
     commands: [
@@ -177,30 +164,124 @@ export function DiscordPage() {
   usePageTracker('DiscordBot');
 
   const [proofIndex, setProofIndex] = useState(0);
-  const [commandIndex, setCommandIndex] = useState(0);
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
-  const proofCopy = isEn ? [
-    ['A quiz for the whole channel', 'Start with /quiz setup. Questions and choices appear inside Discord so everyone can join.', '/quiz setup'],
-    ['One mention to begin', 'Mention @ChatDVT with a question. The bot keeps context in the conversation.', '@ChatDVT'],
-    ['A personality for your server', 'Admins can adjust the prompt and response settings for their server.', '/setting edit'],
-  ] : [
-    ['Một ván quiz cho cả kênh', 'Tạo ván chơi bằng /quiz setup. Câu hỏi và lựa chọn xuất hiện ngay trong Discord, để mọi người cùng tham gia.', '/quiz setup'],
-    ['Mention để chat', 'Mention @ChatDVT kèm câu hỏi ngay trong kênh. Bot giữ ngữ cảnh trong cuộc trò chuyện.', '@ChatDVT'],
-    ['Tính cách theo server', 'Admin có thể chỉnh prompt và thiết lập phản hồi của bot theo server.', '/setting edit'],
+  const examples = [
+    { screenshot: 1, label: isEn ? 'Conversation' : 'Hội thoại' },
+    { screenshot: 0, label: 'Quiz' },
+    { screenshot: 2, label: isEn ? 'Bot personality' : 'Tính cách bot' },
   ];
-  const group = pageCommandGroups[commandIndex];
-  return <SiteLayout><section className="hybrid-view hybrid-b selected-discord">
-    <div className="site-container"><PageIntro id="discord-title" eyebrow="CHATDVT / DISCORD & WEB" lines={['ChatDVT', 'AI chat bot.']} description={<p>{isEn ? 'ChatDVT is an AI bot made by ' : 'ChatDVT là bot AI do '}<Link className="page-inline-link" to={pathFor('/me')}>Đặng Văn Tiến</Link>{isEn ? '. It began in the 8D group on Telegram. Today it supports chat, media analysis, summaries and mini games on Discord, with web chat available too.' : ' làm, bắt đầu từ nhóm 8D trên Telegram. Giờ bot có thể chat, phân tích ảnh/video, tóm tắt tin nhắn và chơi mini game trên Discord, cùng bản chat trên web.'}</p>} aside={<Mascot character="chatdvt" size={290} action="tablet-show" />}><div className="page-actions"><Link className="page-button page-button--primary" to={pathFor('/chat')}>{isEn ? 'Chat now' : 'Chat ngay'} ↗</Link><a className="page-button" href={INVITE_URL} target="_blank" rel="noreferrer">{isEn ? 'Add to Discord' : 'Thêm vào Discord'} ↗</a><a className="page-text-link" href="#discord-proof">{isEn ? 'See the bot in action' : 'Xem bot hoạt động'} ↓</a></div></PageIntro></div>
-    <div id="discord-proof" className="proof-section"><div className="proof-intro"><p className="eyebrow">{isEn ? 'SEE THE BOT IN ACTION' : 'CHATDVT TRONG DISCORD'}</p><h2>{isEn ? <>Real conversations.<br />Real screenshots.</> : <>Bot đang chạy.<br />Ảnh từ Discord.</>}</h2><p>{isEn ? 'ChatDVT inside a Discord channel.' : 'Ảnh chụp ChatDVT đang chat và chơi quiz trong channel.'}</p><div className="proof-tabs" role="tablist" aria-label={isEn ? 'Product evidence' : 'Ảnh ChatDVT'}>{['Quiz', isEn ? 'Conversation' : 'Hội thoại', isEn ? 'Personality' : 'Tính cách'].map((title, index) => <button key={title} ref={el => { tabs.current[index] = el; }} type="button" role="tab" id={'proof-tab-' + index} aria-selected={proofIndex === index} aria-controls="proof-panel" tabIndex={proofIndex === index ? 0 : -1} onClick={() => setProofIndex(index)} onKeyDown={event => {
-      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-      event.preventDefault();
-      const next = event.key === 'Home' ? 0 : event.key === 'End' ? 2 : (index + (event.key === 'ArrowRight' ? 1 : -1) + 3) % 3;
-      setProofIndex(next); tabs.current[next]?.focus();
-    }}>{title}</button>)}</div><p>{proofCopy[proofIndex][1]}</p><code>{proofCopy[proofIndex][2]}</code></div><div id="proof-panel" role="tabpanel" aria-labelledby={'proof-tab-' + proofIndex} tabIndex={0}><ProductProof key={proofIndex} index={proofIndex} /></div></div>
-    <div className="capability-strip">{pageCapabilities.map(item => <article key={item.title}><h3>{item.title}</h3><p>{item.text}</p></article>)}</div>
-    <div className="commands"><div><p className="eyebrow">{isEn ? 'START WITH A COMMAND' : 'BẮT ĐẦU BẰNG MỘT LỆNH'}</p><h2>{isEn ? 'What do you want to do?' : 'Muốn làm gì?'}</h2><p>{isEn ? 'The bot uses TypeScript and Discord.js, with Google Gemini for AI. Settings and command access depend on your server.' : 'Bot viết bằng TypeScript và Discord.js, dùng Google Gemini cho phần AI. Cấu hình và quyền dùng lệnh tùy từng server.'}</p><div className="filters command-tabs" role="tablist" aria-label={isEn ? 'Command groups' : 'Nhóm lệnh'}>{pageCommandGroups.map((item, index) => <button key={item.eyebrow} type="button" role="tab" data-command-group={index} aria-selected={index === commandIndex} onClick={() => setCommandIndex(index)}>{index === 0 ? (isEn ? 'Chat & utilities' : 'Chat & tiện ích') : index === 1 ? 'Mini game' : 'Admin'}</button>)}</div></div><div id="command-list" aria-live="polite">{group.commands.map(command => <div className="command-row" key={command.syntax}><code>{command.syntax}</code><p>{command.text}</p></div>)}<p className="command-note">{isEn ? 'Type / in Discord to select a command. /help has the current list.' : 'Gõ / trong Discord để chọn lệnh. /help có danh sách đang dùng.'}</p></div></div>
-    <section className="getting-started band soft-stage"><p className="eyebrow">{isEn ? 'GET STARTED IN DISCORD' : 'BẮT ĐẦU TRONG DISCORD'}</p><h2>{isEn ? 'Say its name.' : 'Thêm bot rồi mention.'}</h2><ol>{pageSteps.map(step => <li key={step.title}><h3>{step.title}</h3><p>{step.text}</p></li>)}</ol><div className="button-row"><a className="button ink" href={INVITE_URL} target="_blank" rel="noreferrer">{isEn ? 'Add to a server' : 'Thêm vào server'} ↗</a><a className="text-link" href={SOURCE_URL} target="_blank" rel="noreferrer">GitHub ↗</a><a className="text-link" href="#command-list">{isEn ? 'Slash commands (/setting)' : 'Cấu hình bằng /setting'} ↑</a><Link className="text-link" to={pathFor('/me')}>{isEn ? 'Meet Tiến' : 'Về Tiến'} ↗</Link></div></section>
-    <p className="page-shell"><Link className="underlined" to={pathFor(CHATDVT_HISTORY_PATH)}>{isEn ? 'Read the origin story of ChatDVT (Vietnamese)' : 'Vì sao mình làm ChatDVT?'} ↗</Link></p>
+  const inviteLabel = isEn ? 'Add to Discord' : 'Thêm vào Discord';
+  const chatLabel = isEn ? 'Try web chat' : 'Chat thử trên web';
 
-  </section></SiteLayout>;
+  return <SiteLayout>
+    <div className="chatdvt-landing site-container">
+      <section className="chatdvt-landing__hero" aria-labelledby="discord-title">
+        <div className="chatdvt-landing__intro">
+          <h1 id="discord-title">ChatDVT</h1>
+          <p className="chatdvt-landing__tagline">{isEn ? 'An AI bot for your Discord server.' : 'Bot AI cho server Discord của bạn.'}</p>
+          <p className="chatdvt-landing__description">{isEn
+            ? 'Mention ChatDVT to ask a question about the conversation, an image or a video. Catch up with a summary or start a quiz for the whole channel.'
+            : 'Gọi ChatDVT ngay trong kênh để hỏi về đoạn chat, ảnh hay video. Dùng bot để tóm tắt tin nhắn hoặc mở một ván quiz cho cả nhóm.'}</p>
+          <div className="page-actions chatdvt-landing__actions">
+            <a className="page-button page-button--primary" href={INVITE_URL} target="_blank" rel="noreferrer">{inviteLabel}<ArrowRight size={17} aria-hidden="true" /></a>
+            <Link className="page-button" to={pathFor('/chat')}>{chatLabel}</Link>
+          </div>
+          <a className="chatdvt-landing__jump" href="#discord-proof">{isEn ? 'See ChatDVT in action' : 'Xem ChatDVT hoạt động'}<ArrowDown size={15} aria-hidden="true" /></a>
+        </div>
+        <div className="chatdvt-landing__mascot-stage">
+          <Mascot character="chatdvt" size={352} action="wave" />
+          <div className="chatdvt-landing__example">
+            <MessageCircle size={19} strokeWidth={1.6} aria-hidden="true" />
+            <div>
+              <p><strong>@ChatDVT</strong> {isEn ? 'What did I miss in this channel?' : 'Tóm tắt giúp mình đoạn chat nãy giờ.'}</p>
+              <small>{isEn ? 'Example message' : 'Tin nhắn mẫu'}</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="chatdvt-landing__section chatdvt-landing__showcase" id="discord-proof" aria-labelledby="discord-showcase-title">
+        <div>
+          <h2 id="discord-showcase-title">{isEn ? 'Inside a Discord channel' : 'ChatDVT trong kênh Discord'}</h2>
+          <p>{isEn
+            ? 'See how ChatDVT replies to a mention, runs a quiz and lets admins set the bot’s personality.'
+            : 'Xem bot trả lời khi được gọi, tổ chức một ván quiz và cho phép admin chỉnh tính cách theo từng server.'}</p>
+        </div>
+        <div className="chatdvt-landing__preview">
+          <div className="chatdvt-landing__tabs" role="tablist" aria-label={isEn ? 'ChatDVT screenshots' : 'Ảnh ChatDVT trong Discord'}>
+            {examples.map((example, index) => <button
+              key={example.screenshot}
+              ref={element => { tabs.current[index] = element; }}
+              type="button"
+              role="tab"
+              id={'proof-tab-' + index}
+              aria-selected={index === proofIndex}
+              aria-controls={'proof-panel-' + index}
+              tabIndex={index === proofIndex ? 0 : -1}
+              onClick={() => setProofIndex(index)}
+              onKeyDown={event => {
+                if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+                event.preventDefault();
+                const count = examples.length;
+                const next = event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + count) % count;
+                setProofIndex(next);
+                tabs.current[next]?.focus();
+              }}
+            >{example.label}</button>)}
+          </div>
+          {examples.map((example, index) => <div key={example.screenshot} id={'proof-panel-' + index} role="tabpanel" aria-labelledby={'proof-tab-' + index} hidden={index !== proofIndex}>
+            {index === proofIndex && <ProductProof index={example.screenshot} />}
+          </div>)}
+        </div>
+      </section>
+
+      <section className="chatdvt-landing__section" aria-labelledby="discord-features">
+        <h2 id="discord-features">{isEn ? 'What can ChatDVT do?' : 'ChatDVT làm được gì?'}</h2>
+        <ul className="chatdvt-landing__features">
+          {pageCapabilities.map(({ icon: Icon, title, text }) => <li key={title}>
+            <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
+            <div><h3>{title}</h3><p>{text}</p></div>
+          </li>)}
+        </ul>
+      </section>
+
+      <section className="chatdvt-landing__section chatdvt-landing__start" id="discord-start" aria-labelledby="discord-start-title">
+        <div>
+          <h2 id="discord-start-title">{isEn ? 'Get started on Discord' : 'Bắt đầu trên Discord'}</h2>
+          <p>{isEn ? 'Trying it by yourself? Start with ' : 'Muốn thử trước? Mở '}
+            <Link className="page-inline-link" to={pathFor('/chat')}>{isEn ? 'web chat' : 'bản chat web'}</Link>.
+          </p>
+        </div>
+        <ol>{pageSteps.map(step => <li key={step.title}><h3>{step.title}</h3><p>{step.text}</p></li>)}</ol>
+      </section>
+
+      <section className="chatdvt-landing__section chatdvt-landing__reference" id="command-list" aria-labelledby="discord-commands">
+        <div>
+          <h2 id="discord-commands">{isEn ? 'Command reference' : 'Tra cứu lệnh'}</h2>
+          <p>{isEn ? 'Type /help in Discord to see the commands available in your server.' : 'Gõ /help trong Discord để xem các lệnh dùng được trong server.'}</p>
+        </div>
+        <div>
+          {pageCommandGroups.map(group => <details key={group.title}>
+            <summary>{group.title}<ChevronDown size={18} aria-hidden="true" /></summary>
+            <p>{group.description}</p>
+            <dl>{group.commands.map(command => <div key={command.syntax} className="discord-command-row"><dt><code>{command.syntax}</code></dt><dd>{command.text}</dd></div>)}</dl>
+          </details>)}
+        </div>
+      </section>
+
+      <section className="chatdvt-landing__section chatdvt-landing__closing" aria-labelledby="discord-story">
+        <div>
+          <h2 id="discord-story">{isEn ? 'It started with a group chat' : 'Từ một trò đùa trong nhóm chat'}</h2>
+          <p><strong>ChatDVT</strong>{isEn ? ' was built by ' : ' do '}<Link className="page-inline-link" to={pathFor('/me')}>Đặng Văn Tiến</Link>{isEn
+            ? ' after a joke in the 8D group on Telegram. It grew into a Discord and web bot built with Discord.js, TypeScript and Google Gemini.'
+            : ' phát triển từ một trò đùa trong nhóm 8D trên Telegram. Sau đó, bot lên Discord và web với Discord.js, TypeScript và Google Gemini.'}</p>
+          <div className="chatdvt-landing__links">
+            <Link className="page-inline-link" to={pathFor(CHATDVT_HISTORY_PATH)}>{isEn ? 'Read the story in Vietnamese' : 'Đọc câu chuyện ChatDVT'}</Link>
+            <a className="page-inline-link" href={CHATDVT_SOURCE_URL} target="_blank" rel="noreferrer">{isEn ? 'Source on GitHub' : 'Mã nguồn GitHub'}</a>
+          </div>
+        </div>
+        <a className="page-button page-button--primary" href={INVITE_URL} target="_blank" rel="noreferrer">{inviteLabel}<ArrowRight size={17} aria-hidden="true" /></a>
+      </section>
+    </div>
+  </SiteLayout>;
 }

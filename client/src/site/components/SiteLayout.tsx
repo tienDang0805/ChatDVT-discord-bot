@@ -220,7 +220,7 @@ function SiteFrame({ children, hideFooter = false, hideFooterContact = false }: 
         </div>
       </div>
     </footer>}
-    <ScrollLayerBackdrop page={page} path={path} />
+    {page === 'home' && <ScrollLayerBackdrop />}
   </div>;
 }
 

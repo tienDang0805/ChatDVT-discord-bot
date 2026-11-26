@@ -9,7 +9,7 @@ import { WoniLobbyDemo } from './WoniLobbyDemo';
 const titles = {
   scanner: ['CameraX · Quét mã', 'CameraX · Barcode scan'],
   systems: ['React Native · Hệ thống mobile', 'React Native · Mobile systems'],
-  robot: ['Woni · Sảnh ngân hàng', 'Woni · Bank lobby'],
+  robot: ['Woni · Khu vực tiếp khách', 'Woni · Client reception'],
 } as const;
 
 function ScannerDemo({ en }: { en: boolean }) {

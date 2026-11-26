@@ -10,14 +10,14 @@ const topics = [
     label: 'CRM',
     icon: Ticket,
     title: ['Ứng dụng B2B & CRM', 'B2B apps & CRM'],
-    summary: ['Xây tính năng ticketing, nhắn tin, báo cáo và Android widgets. Điều tra và xử lý lỗi production.', 'Built ticketing, messaging, reporting and Android widgets. Investigated and fixed production issues.'],
+    summary: ['Phụ trách CRM, ticket, chat, báo cáo và Android widgets. Phối hợp với BE và BA để phát triển tính năng, sửa lỗi production và bảo trì app.', 'Owned CRM, ticketing, chat, reporting and Android widgets. Worked with backend engineers and business analysts to deliver features, fix production bugs and maintain the app.'],
   },
   {
     id: 'analytics',
     label: 'Analytics',
     icon: BarChart3,
-    title: ['Analytics SDK & Telemetry', 'Analytics SDK & Telemetry'],
-    summary: ['SDK lưu sự kiện bằng MMKV khi offline, ẩn header nhạy cảm và gửi lại qua REST API. Mình phát triển API, dữ liệu và dashboard telemetry trên nền tảng CodePush hiện có.', 'The SDK queues events in MMKV while offline, redacts sensitive headers and retries over REST. I built APIs, data storage and a telemetry dashboard on the existing CodePush platform.'],
+    title: ['Analytics & CodePush', 'Analytics & CodePush'],
+    summary: ['SDK ghi nhận màn hình và hoạt động trong app theo từng khách hàng. Dashboard theo dõi mức sử dụng và phiên bản CodePush đang chạy. Sự kiện được lưu offline rồi gửi lại khi có mạng.', 'The SDK records screen views and in-app activity by customer. The dashboard tracks usage and which CodePush releases are running. Events are queued offline and sent when connectivity returns.'],
   },
   {
     id: 'migration',
@@ -51,7 +51,7 @@ function CrmScene({ en }: { en: boolean }) {
 
 function AnalyticsScene({ en }: { en: boolean }) {
   const stages = [
-    { icon: Smartphone, label: en ? 'Event' : 'Sự kiện' },
+    { icon: Smartphone, label: en ? 'App activity' : 'Hoạt động app' },
     { icon: Database, label: 'MMKV' },
     { icon: UploadCloud, label: 'Retry / API' },
     { icon: BarChart3, label: 'Dashboard' },

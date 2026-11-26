@@ -213,19 +213,16 @@ function MeSkeleton() {
   return (
     <div className="me-profile">
       <section className="me-hero me-wrap">
-        <div className="me-hero-grid">
-          <div className="me-hero-copy">
-            <p className="me-eyebrow">
-              <Block width="25%" />
-            </p>
-            <Heading />
-            <Copy lines={4} />
+        <div className="me-hero-copy">
+          <div className="me-summary">
+            <div className="me-identity">
+              <figure className="me-portrait"><Block className="site-skeleton-portrait" /></figure>
+              <div className="me-identity-copy"><Heading /><Block width="60%" /></div>
+            </div>
+            <Copy lines={3} />
             <Actions />
           </div>
-          <aside className="me-facts">
-            <Block className="site-skeleton-portrait" />
-            <Copy lines={4} />
-          </aside>
+          <div className="me-focus"><Block /><Block /></div>
         </div>
       </section>
       <section className="me-work me-wrap">

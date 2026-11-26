@@ -22,6 +22,7 @@ test('public VI/EN pages contain visible content without executing JavaScript', 
     for (const localized of [route, route === '/' ? '/en' : `/en${route}`]) {
       const html = renderPublicHtml(template, localized);
       assert.match(rootContent(html), /<main id="site-main"/);
+      assert.equal(rootContent(html).includes('class="site-depth-scene"'), route === '/', localized);
       assert.match(rootContent(html), /<h1[ >]/);
       assert.equal((rootContent(html).match(/<h1(?:\s|>)/g) || []).length, 1, `${localized} must expose one main heading`);
       assert.doesNotMatch(rootContent(html), /data-guide=|data-tour-progress|guide-speech|chat-widget-container/);
@@ -59,6 +60,8 @@ test('public identity and ChatDVT history remain readable and agree with structu
     assert.doesNotMatch(rootContent(about), /Vikki|class="me-contact|class="me-arrow"/);
     assert.match(rootContent(about), /Android 6\.0 \(API 23\)/);
     assert.match(rootContent(about), /Redux/);
+    assert.match(rootContent(about), /src="\/images\/ptit-hcm-logo\.png"/);
+    assert.equal((rootContent(about).match(/aria-haspopup="dialog" aria-label="(?:Xem dự án|View project):/g) || []).length, 3);
     assert.match(rootContent(home), /Mobile software engineer/);
     assert.match(rootContent(about), /Mobile software engineer/);
     assert.match(rootContent(home), /React Native/);
@@ -115,11 +118,13 @@ test('ChatDVT has a linked product and history identity while Home remains a per
     assert.equal(schema(home)['@graph'].find(node => node['@type'] === 'WebSite').name, 'Đặng Văn Tiến');
 
     const product = renderPublicHtml(template, `${prefix}/discord`);
-    const introduction = rootContent(product).match(/<div class="page-intro-description">([\s\S]*?)<\/div>/)?.[1];
-    assert.ok(introduction, 'The product introduction must remain visible in SSR');
+    const introduction = rootContent(product);
+    assert.match(introduction, /<h1 id="discord-title">ChatDVT<\/h1>/);
+    assert.match(introduction, /data-character="chatdvt"[^>]+aria-label="Mascot ChatDVT"/);
+    assert.ok(introduction.includes(`href="${prefix}/chat"`));
+    assert.ok(introduction.includes('discord.com/oauth2/authorize'));
     for (const fact of ['ChatDVT', 'Đặng Văn Tiến', '8D', 'Telegram', 'Discord']) assert.ok(introduction.includes(fact));
     assert.ok(introduction.includes(`href="${prefix}/me"`));
-    assert.doesNotMatch(rootContent(product), /class="discord-origin/);
     assert.ok(rootContent(product).includes(`href="${prefix}/blog/chatdvt-phan-1"`));
 
     const articlePath = `${prefix}/blog/chatdvt-phan-1`;

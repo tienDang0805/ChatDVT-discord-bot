@@ -126,7 +126,7 @@
 .site-root.site-layered .selected-blog .article-number { color: var(--site-cool); }
 .site-root.site-layered .blog-article { color: var(--site-ink); }
 .site-root.site-layered .me-profile { --hero: var(--site-surface); --soft-rule: var(--site-line); }
-.site-root.site-layered .me-profile :is(.me-facts, .me-contact) { background: var(--site-surface); border-color: var(--site-line); color: var(--site-ink); box-shadow: none; }
+.site-root.site-layered .me-profile .me-contact { background: var(--site-surface); border-color: var(--site-line); color: var(--site-ink); box-shadow: none; }
 .site-root.site-layered .me-profile :is(.me-fact dt, .me-contact p) { color: var(--site-muted); }
 .site-root.site-layered .me-profile .me-fact { border-color: var(--site-line); }
 .site-root.site-layered .me-profile .me-work-card { background: var(--site-surface); border-radius: 10px; transition: border-color .3s, transform .5s var(--layered-ease); }

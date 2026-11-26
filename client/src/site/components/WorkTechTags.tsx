@@ -16,6 +16,7 @@ const brandMarks = {
   'Android': ['android', '#64de9b'],
   'Android Tablet': ['android', '#64de9b'],
   'Java': ['java', '#f6a365'],
+  'Java Bridge': ['java', '#f6a365'],
   'Native Bridge': [Waypoints, '#a9c6ff'],
   'Vendor SDK': [Package, '#e8bb70'],
 } as const;

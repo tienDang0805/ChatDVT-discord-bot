@@ -83,11 +83,8 @@
 .site-root.site-layered .wallpaper-features > div:nth-child(3n+3) > span { color: var(--label-mint); }
 .site-root.site-layered .me-profile { background: transparent; }
 .site-root.site-layered .me-profile .me-hero { padding-block: 72px 64px; }
-.site-root.site-layered .me-profile .me-hero-grid { align-items: start; gap: 64px; }
 .site-root.site-layered .me-profile h1.page-title { font-size: clamp(44px, 4.7vw, 68px); letter-spacing: -.06em; line-height: 1.15; margin-bottom: 25px; }
 .site-root.site-layered .me-profile .me-role { color: var(--site-ink); font-weight: 600; }
-.site-root.site-layered .me-profile .me-role span { color: var(--page-accent); font: 12px/1.8 var(--layered-mono); margin-top: 5px; }
-.site-root.site-layered .me-profile .me-facts { padding: 22px; }
 .site-root.site-layered .me-profile .me-work-card:nth-child(1) { --card-accent: var(--label-mint); }
 .site-root.site-layered .me-profile .me-work-card:nth-child(2) { --card-accent: var(--label-blue); }
 .site-root.site-layered .me-profile .me-work-card:nth-child(3) { --card-accent: var(--label-amber); }
@@ -1479,7 +1476,6 @@ body:has(.frame-monitor-pill) .site-root.site-layered[data-page=chat] .chatdvt-s
   .site-root.site-layered .selected-playground .project-product.rich { padding: 20px; }
   .site-root.site-layered .selected-discord :is(.proof-section, .commands) { gap: 28px; }
   .site-root.site-layered .me-profile .me-hero { padding-block: 44px; }
-  .site-root.site-layered .me-profile .me-hero-grid { gap: 32px; }
   .site-root.site-layered .chatdvt-page--tour {
     width: 100%;
     padding: 0;

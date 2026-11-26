@@ -141,7 +141,7 @@ export function WoniLobbyDemo({ en, animate, inView }: { en: boolean; animate: b
 
   return <>
     <svg className="woni-lobby-map" viewBox="0 0 360 210" fill="none" role="img"
-      aria-label={en ? 'Bank lobby with counters A, B, C, two charging docks and two Woni robots.' : 'Sảnh ngân hàng có ba quầy A, B, C, hai dock sạc và hai robot Woni.'}>
+      aria-label={en ? 'Client reception area with counters A, B, C, two charging docks and two Woni robots.' : 'Khu vực tiếp khách có ba quầy A, B, C, hai dock sạc và hai robot Woni.'}>
       <defs><pattern id={gridId} width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" className="map-grid" /></pattern></defs>
       <rect x="10" y="10" width="340" height="190" rx="9" fill={`url(#${gridId})`} className="map-border" />
       <path d="M26 200H151m58 0h125M42 174H137m86 0h95" className="map-route-base" />

@@ -37,9 +37,6 @@
 .site-depth-scene[data-visible=false] :is(.scene-float, .scene-dust > i) { animation-play-state: paused; }
 @keyframes scene-breathe { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -9px, 0); } }
 @keyframes scene-dust { 0%, 100% { transform: translateY(7px); opacity: .08; } 50% { transform: translateY(-16px); opacity: .3; } }
-.site-depth-scene--quiet .scene-perspective, .dark .site-depth-scene--quiet .scene-perspective { opacity: calc(var(--scene-reveal) * .18); }
-.site-depth-scene--quiet .scene-atmosphere { opacity: .4; }
-.site-depth-scene--quiet .scene-dust { display: none; }
 .site-root.site-layered :is(.selected-playground, .selected-discord, .selected-blog) { background: transparent; }
 .site-layered #site-main::before { display: none; }
 .site-root.site-layered .site-footer { position: relative; z-index: 0; background: transparent; }
@@ -50,5 +47,4 @@
   .dark .scene-perspective { opacity: calc(var(--scene-reveal) * .36); }
   .scene-reading-shade { background: linear-gradient(90deg, var(--site-bg) 5%, color-mix(in srgb, var(--site-bg), transparent 18%) 45%, color-mix(in srgb, var(--site-bg), transparent 80%)); }
   .scene-dust { opacity: .5; }
-  .site-depth-scene--quiet .scene-perspective, .dark .site-depth-scene--quiet .scene-perspective { opacity: .1; }
 }
