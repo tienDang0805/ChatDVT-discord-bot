@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { isAxiosError } from 'axios';
-import { Bell, Save } from 'lucide-react';
+import { Bell, Save, Send } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
-    getGuilds, getRikiNotificationChannels, getRikiNotificationSettings, saveRikiNotificationSettings,
+    getGuilds, getRikiNotificationChannels, getRikiNotificationSettings, saveRikiNotificationSettings, sendRikiNotificationTest,
     type RikiNotificationChannel, type RikiNotificationSettings,
 } from '../../../../shared/api';
 
@@ -16,6 +16,8 @@ const labels = {
         noChannels: 'Không có kênh văn bản hoặc thông báo mà bot đủ quyền gửi embed.',
         unavailable: 'Không còn truy cập được ·', enabled: 'Bật thông báo',
         save: 'Lưu cấu hình', saving: 'Đang lưu…', saved: 'Đã lưu. Cấu hình áp dụng từ lượt kiểm tra tiếp theo.',
+        test: 'Gửi tin thử', testing: 'Đang gửi…', testSent: 'Đã gửi tin thử. Mở trong Discord',
+        testError: 'Không gửi được tin thử. Hãy kiểm tra kênh Discord trước khi thử lại.',
         retry: 'Thử lại', loading: 'Đang tải cấu hình…',
         loadError: 'Không tải được cấu hình thông báo.', channelError: 'Không tải được danh sách kênh.',
         saveError: 'Không lưu được cấu hình.', offline: 'Bot chưa kết nối Discord. Hãy thử lại sau.',
@@ -29,6 +31,8 @@ const labels = {
         noChannels: 'No text or announcement channels allow the bot to send embeds.',
         unavailable: 'Unavailable ·', enabled: 'Enable notifications',
         save: 'Save settings', saving: 'Saving…', saved: 'Settings saved. They apply on the next check.',
+        test: 'Send test message', testing: 'Sending…', testSent: 'Test message sent. Open in Discord',
+        testError: 'Unable to confirm delivery. Check the Discord channel before trying again.',
         retry: 'Try again', loading: 'Loading settings…',
         loadError: 'Could not load notification settings.', channelError: 'Could not load channels.',
         saveError: 'Could not save settings.', offline: 'The bot is disconnected from Discord. Try again later.',
@@ -39,7 +43,7 @@ const labels = {
 const emptySettings = { enabled: true, guildId: '', channelId: '' };
 const selectClass = 'min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100';
 
-function failureKey(error: unknown, fallback: 'channelError' | 'saveError') {
+function failureKey(error: unknown, fallback: 'channelError' | 'saveError' | 'testError') {
     const code = isAxiosError(error) ? error.response?.data?.error : undefined;
     if (code === 'BOT_OFFLINE') return 'offline';
     if (code === 'INVALID_DESTINATION') return 'invalid';
@@ -59,6 +63,9 @@ export function Notifications() {
     const [saveError, setSaveError] = useState<ReturnType<typeof failureKey> | null>(null);
     const [saving, setSaving] = useState(false);
     const [savedNotice, setSavedNotice] = useState(false);
+    const [testing, setTesting] = useState(false);
+    const [testMessageId, setTestMessageId] = useState('');
+    const [testError, setTestError] = useState<ReturnType<typeof failureKey> | null>(null);
     const [loadAttempt, setLoadAttempt] = useState(0);
     const [channelAttempt, setChannelAttempt] = useState(0);
     const { guildId, channelId, enabled } = draft;
@@ -102,6 +109,8 @@ export function Notifications() {
         setDraft(next);
         setSaveError(null);
         setSavedNotice(false);
+        setTestMessageId('');
+        setTestError(null);
     }
 
     async function save() {
@@ -116,6 +125,21 @@ export function Notifications() {
             setSaveError(failureKey(error, 'saveError'));
         } finally {
             setSaving(false);
+        }
+    }
+
+    async function sendTest() {
+        if (!channelAvailable || testing || saving) return;
+        setTesting(true);
+        setTestMessageId('');
+        setTestError(null);
+        try {
+            const result = await sendRikiNotificationTest(guildId, channelId);
+            setTestMessageId(result.messageId);
+        } catch (error) {
+            setTestError(failureKey(error, 'testError'));
+        } finally {
+            setTesting(false);
         }
     }
 
@@ -149,7 +173,7 @@ export function Notifications() {
                     </div>
                 ) : (
                     <form onSubmit={event => { event.preventDefault(); void save(); }}>
-                        <fieldset disabled={saving} className="space-y-4">
+                        <fieldset disabled={saving || testing} className="space-y-4">
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <label className="min-w-0 space-y-2 text-sm font-medium text-slate-800 dark:text-slate-100">
                                     <span>{copy.guild}</span>
@@ -196,9 +220,18 @@ export function Notifications() {
                                     className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-slate-950 hover:brightness-95 disabled:opacity-50">
                                     <Save size={16} aria-hidden /> {saving ? copy.saving : copy.save}
                                 </button>
+                                <button type="button" disabled={!channelAvailable || testing} onClick={() => void sendTest()}
+                                    className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800">
+                                    <Send size={16} aria-hidden /> {testing ? copy.testing : copy.test}
+                                </button>
                                 {savedNotice && <p role="status" className="text-sm text-emerald-800 dark:text-emerald-300">{copy.saved}</p>}
                                 {saveError && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{copy[saveError]}</p>}
                             </div>
+                            {testMessageId && <p role="status" className="text-sm">
+                                <a className="text-primary underline" target="_blank" rel="noreferrer"
+                                    href={`https://discord.com/channels/${guildId}/${channelId}/${testMessageId}`}>{copy.testSent}</a>
+                            </p>}
+                            {testError && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{copy[testError]}</p>}
                         </fieldset>
                     </form>
                 )}

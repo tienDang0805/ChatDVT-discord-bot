@@ -1,12 +1,46 @@
-import { DiscordAPIError } from 'discord.js';
+import { DiscordAPIError, EmbedBuilder } from 'discord.js';
 import { Router } from 'express';
 import { bot } from '../../bot/client';
+import { rikiScheduleButton } from '../../bot/services/riki-class-monitor/notification';
 import {
     canSendRikiNotification, discordId, getRikiSettings, rikiSettingsSchema, saveRikiSettings,
 } from '../../bot/services/riki-class-monitor/settings';
 
 const router = Router();
 const base = '/admin/notifications/riki';
+
+async function findDestination(guildId: string, channelId: string) {
+    const guild = bot.guilds.cache.get(guildId);
+    if (!guild) return null;
+    if (!guild.members.me) await guild.members.fetchMe();
+    const channel = await guild.channels.fetch(channelId, { force: true });
+    return channel?.isSendable() && channel.guildId === guildId && canSendRikiNotification(channel)
+        ? channel : null;
+}
+
+router.post(`${base}/test`, async (req, res) => {
+    const destination = rikiSettingsSchema.pick({ guildId: true, channelId: true }).safeParse(req.body);
+    if (!destination.success) return res.status(400).json({ error: 'INVALID_DESTINATION' });
+    if (!bot.isReady()) return res.status(503).json({ error: 'BOT_OFFLINE' });
+    const { guildId, channelId } = destination.data;
+    try {
+        const channel = await findDestination(guildId, channelId);
+        if (!channel) return res.status(422).json({ error: 'INVALID_DESTINATION' });
+        const message = await channel.send({
+            embeds: [new EmbedBuilder().setColor(0x0F9D85)
+                .setTitle('Kiểm thử · Riki Class Monitor')
+                .setDescription('ChatDVT đã gửi được thông báo tới kênh này.')
+                .setFooter({ text: 'Lịch N5 · Quận 1, TP.HCM' })
+                .setTimestamp()],
+            components: [rikiScheduleButton()],
+            allowedMentions: { parse: [] },
+        });
+        res.json({ messageId: message.id });
+    } catch (error) {
+        const invalid = error instanceof DiscordAPIError && [403, 404].includes(error.status);
+        res.status(invalid ? 422 : 502).json({ error: invalid ? 'INVALID_DESTINATION' : 'TEST_SEND_FAILED' });
+    }
+});
 
 router.get(base, async (_req, res) => {
     try {
@@ -47,11 +81,7 @@ router.put(base, async (req, res) => {
             settings.channelId === current.channelId;
         if (!pausingCurrent) {
             if (!bot.isReady()) return res.status(503).json({ error: 'BOT_OFFLINE' });
-            const guild = bot.guilds.cache.get(settings.guildId);
-            if (!guild) return res.status(422).json({ error: 'INVALID_DESTINATION' });
-            if (!guild.members.me) await guild.members.fetchMe();
-            const channel = await guild.channels.fetch(settings.channelId, { force: true });
-            if (!channel || channel.guildId !== settings.guildId || !canSendRikiNotification(channel)) {
+            if (!(await findDestination(settings.guildId, settings.channelId))) {
                 return res.status(422).json({ error: 'INVALID_DESTINATION' });
             }
         }
