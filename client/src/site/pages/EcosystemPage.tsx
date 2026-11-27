@@ -17,7 +17,6 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../../shared/hooks/usePageMeta';
-import { usePageTracker } from '../../shared/hooks/usePageTracker';
 import { useLanguage } from '../../shared/i18n/LanguageContext';
 import { BotAvatar } from '../components/BotAvatar';
 import { AnimatedHeadline } from '../components/AnimatedHeadline';
@@ -133,7 +132,6 @@ export function EcosystemPage() {
     description: text.metaDescription,
     schema: 'collection',
   });
-  usePageTracker('Ecosystem');
 
   return <SiteLayout>
     <div className="ecosystem-page">

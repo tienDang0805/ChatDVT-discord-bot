@@ -6,7 +6,6 @@ import { Link, useParams } from 'react-router-dom';
 import { getPublishedBlogPost } from '../../shared/api';
 import { DEFAULT_BLOG_POST } from '../../shared/data/defaultBlogPost';
 import { usePageMeta } from '../../shared/hooks/usePageMeta';
-import { usePageTracker } from '../../shared/hooks/usePageTracker';
 import { getBlogCategoryMeta, type BlogPost } from '../../shared/types/blog';
 import { sanitizeBlogHtml } from '../../shared/utils/sanitizeBlogHtml';
 import { enhanceBlogCodeBlocks } from '../../shared/utils/blogCodeHighlight';
@@ -68,7 +67,6 @@ export function BlogArticlePage() {
     publishedTime: post?.publishedAt,
     modifiedTime: post?.updatedAt,
   });
-  usePageTracker(`BlogArticle:${slug}`);
 
   useEffect(() => {
     const timers = copyTimers.current;

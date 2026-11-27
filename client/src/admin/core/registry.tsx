@@ -1,0 +1,60 @@
+import { lazy, type ComponentType } from 'react';
+import {
+  Activity, Bell, Bot, FileDown, Globe2, LayoutGrid, LineChart, MessageSquare,
+  Newspaper, Server, Settings, Sliders, Terminal, type LucideIcon,
+} from 'lucide-react';
+
+type WorkspaceId = 'overview' | 'website' | 'chatdvt' | 'system';
+export type Permission = 'owner';
+export const workspaces: { id: WorkspaceId; label: string; route: string; icon: LucideIcon }[] = [
+  { id: 'overview', label: 'Overview', route: '/admin/', icon: LayoutGrid },
+  { id: 'website', label: 'Website', route: '/admin/website', icon: Globe2 },
+  { id: 'chatdvt', label: 'ChatDVT', route: '/admin/chatdvt', icon: MessageSquare },
+  { id: 'system', label: 'System', route: '/admin/system', icon: Server },
+];
+
+const Overview = lazy(() => import('../modules/overview/Overview').then(page => ({ default: page.Overview })));
+const Analytics = lazy(() => import('../modules/website/WebsiteReports').then(page => ({ default: page.Analytics })));
+const CvManager = lazy(() => import('../modules/website/WebsiteReports').then(page => ({ default: page.CvManager })));
+const BlogManager = lazy(() => import('../../features/admin/blog/pages/BlogManager'));
+const Notifications = lazy(() => import('../../features/admin/notifications/pages/Notifications').then(page => ({ default: page.Notifications })));
+const Conversations = lazy(() => import('../modules/chatdvt/ChatDvt').then(page => ({ default: page.Conversations })));
+const BotConfiguration = lazy(() => import('../modules/chatdvt/ChatDvt').then(page => ({ default: page.BotConfiguration })));
+const WebPrompt = lazy(() => import('../../features/admin/web-chat-prompt/pages/WebChatPrompt'));
+const FacebookPrompt = lazy(() => import('../../features/admin/facebook-chat-prompt/pages/FacebookChatPrompt'));
+const ActivityLogs = lazy(() => import('../modules/system/System').then(page => ({ default: page.ActivityLogs })));
+const SystemSettings = lazy(() => import('../modules/system/System').then(page => ({ default: page.SystemSettings })));
+const Infrastructure = lazy(() => import('../modules/system/System').then(page => ({ default: page.Infrastructure })));
+
+type AdminModule = {
+  id: string;
+  label: string;
+  route: string;
+  workspace: WorkspaceId;
+  icon: LucideIcon;
+  component: ComponentType;
+  navigation: boolean;
+  enabled: boolean;
+  permissions: Permission[];
+  retained?: boolean;
+};
+
+const defaults = { enabled: true, navigation: true, permissions: ['owner'] as Permission[] };
+export const registry: AdminModule[] = [
+  { ...defaults, id: 'overview', label: 'Overview', route: '/admin/', workspace: 'overview', icon: LayoutGrid, component: Overview },
+  { ...defaults, id: 'analytics', label: 'Analytics', route: '/admin/website/analytics', workspace: 'website', icon: LineChart, component: Analytics },
+  { ...defaults, id: 'cv', label: 'CV manager', route: '/admin/website/cv', workspace: 'website', icon: FileDown, component: CvManager },
+  { ...defaults, id: 'blog', label: 'Blog management', route: '/admin/website/blog', workspace: 'website', icon: Newspaper, component: BlogManager, retained: true },
+  { ...defaults, id: 'notifications', label: 'Notifications', route: '/admin/chatdvt/notifications', workspace: 'chatdvt', icon: Bell, component: Notifications, retained: true },
+  { ...defaults, id: 'conversations', label: 'Conversations', route: '/admin/chatdvt/conversations', workspace: 'chatdvt', icon: MessageSquare, component: Conversations },
+  { ...defaults, id: 'prompts', label: 'Prompt studio', route: '/admin/chatdvt/prompts', workspace: 'chatdvt', icon: Terminal, component: WebPrompt, retained: true },
+  { ...defaults, id: 'facebook', label: 'Facebook chat prompt', route: '/admin/chatdvt/prompts/facebook', workspace: 'chatdvt', icon: Terminal, component: FacebookPrompt, navigation: false, retained: true },
+  { ...defaults, id: 'configuration', label: 'Bot configuration', route: '/admin/chatdvt/configuration', workspace: 'chatdvt', icon: Bot, component: BotConfiguration },
+  { ...defaults, id: 'activity', label: 'Activity logs', route: '/admin/system/activity', workspace: 'system', icon: Activity, component: ActivityLogs },
+  { ...defaults, id: 'settings', label: 'Settings', route: '/admin/system/settings', workspace: 'system', icon: Settings, component: SystemSettings },
+  { ...defaults, id: 'infrastructure', label: 'Infrastructure', route: '/admin/system/infrastructure', workspace: 'system', icon: Sliders, component: Infrastructure },
+];
+
+export function allowedModules(permissions: Permission[]) {
+  return registry.filter(module => module.enabled && module.permissions.every(permission => permissions.includes(permission)));
+}

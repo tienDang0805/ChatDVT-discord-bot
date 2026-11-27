@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { WALLPAPER_APP } from '../../../../src/shared/desktopApps';
 import { usePageMeta } from '../../shared/hooks/usePageMeta';
-import { usePageTracker } from '../../shared/hooks/usePageTracker';
 import { useLanguage } from '../../shared/i18n/LanguageContext';
 import { SiteLayout } from '../components/SiteLayout';
 
@@ -12,7 +11,6 @@ export function WallpaperAppPage() {
     imageAlt: en ? 'TD-WallpaperEngine wallpaper library' : 'Thư viện hình nền TD-WallpaperEngine',
     schema: 'software', schemaName: WALLPAPER_APP.name,
   });
-  usePageTracker('TD-WallpaperEngine');
   const steps = en ? [
     'Download the installer, or extract the portable ZIP and run TienDang.Wallpaper.exe.',
     'Try a bundled wallpaper or use Add wallpaper to import your own files or a URL.',

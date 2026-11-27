@@ -9,6 +9,7 @@ import { MascotMotion, MotionControl, useSiteMotion } from './Mascot';
 import { SiteCommandPalette } from './SiteCommandPalette';
 import { FrameMonitor } from './FrameMonitor';
 import { ScrollLayerBackdrop } from './ScrollLayerBackdrop';
+import { trackWebsite, trackWebsiteLink, trackWebsitePage } from '../websiteAnalytics';
 import { profile } from '../content/profileData';
 
 function SiteBrand() {
@@ -48,7 +49,15 @@ function SiteFrame({ children, hideFooter = false, hideFooterContact = false }: 
     || (href === '/playground' && page === 'playground')
     || (['/blog', '/apps'].includes(href) && pathname.startsWith(pathFor(`${href}/`)));
 
+  useEffect(() => {
+    trackWebsitePage(pathname);
+    const onLink = (event: MouseEvent) => trackWebsiteLink(event, pathname);
+    document.addEventListener('click', onLink);
+    return () => document.removeEventListener('click', onLink);
+  }, [pathname]);
+
   function handleCopyEmail() {
+    trackWebsite('contact_click', pathname);
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(profile.email).catch(() => {});
     }

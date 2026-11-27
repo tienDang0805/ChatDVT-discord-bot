@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AppShell } from './shared/components/AppShell';
 import { SiteLoadingFallback } from './site/components/SiteLoadingFallback';
@@ -72,7 +72,6 @@ const WordMatch = lazy(() => import('./features/public/english/pages/WordMatch')
 const IdiomQuest = lazy(() => import('./features/public/english/pages/IdiomQuest').then(m => ({ default: m.IdiomQuest })));
 const ContextClues = lazy(() => import('./features/public/english/pages/ContextClues').then(m => ({ default: m.ContextClues })));
 const TuTienGame = lazy(() => import('./features/public/tutien/pages/TuTienGame'));
-const Login = lazy(() => import('./features/public/auth/pages/Login').then(m => ({ default: m.Login })));
 const WebQuizLobby = lazy(() => import('./features/public/web-quiz/pages/Lobby').then(m => ({ default: m.WebQuizLobby })));
 const WebQuizRoom = lazy(() => import('./features/public/web-quiz/pages/Room').then(m => ({ default: m.WebQuizRoom })));
 const EmulatorCheck = lazy(() => import('./features/public/emulator-check/pages/EmulatorCheck').then(m => ({ default: m.EmulatorCheck })));
@@ -84,21 +83,6 @@ const Love8dPage = lazy(() => import('./features/public/love-8d/pages/Love8dPage
 const DigitalDetox = lazy(() => import('./features/public/digital-detox/pages/DigitalDetox').then(m => ({ default: m.DigitalDetox })));
 const Poe2TradeLink = lazy(() => import('./features/public/poe2-trade-link/pages/Poe2TradeLink').then(m => ({ default: m.Poe2TradeLink })));
 const NoteDaily = lazy(() => import('./features/public/note-daily/pages/NoteDaily').then(m => ({ default: m.NoteDaily })));
-
-const Layout = lazy(() => import('./shared/components/Layout').then(m => ({ default: m.Layout })));
-const Dashboard = lazy(() => import('./features/admin/dashboard/pages/Dashboard').then(m => ({ default: m.Dashboard })));
-const Logs = lazy(() => import('./features/admin/logs/pages/Logs').then(m => ({ default: m.Logs })));
-const Prompts = lazy(() => import('./features/admin/prompts/pages/Prompts').then(m => ({ default: m.Prompts })));
-const ControlCenter = lazy(() => import('./features/admin/control-center/pages/ControlCenter').then(m => ({ default: m.ControlCenter })));
-const Settings = lazy(() => import('./features/admin/settings/pages/Settings').then(m => ({ default: m.Settings })));
-const Notifications = lazy(() => import('./features/admin/notifications/pages/Notifications').then(m => ({ default: m.Notifications })));
-const Pets = lazy(() => import('./features/admin/pets-admin/pages/Pets').then(m => ({ default: m.Pets })));
-const UserManagement = lazy(() => import('./features/admin/user-management/pages/UserManagement').then(m => ({ default: m.UserManagement })));
-const Identity = lazy(() => import('./features/admin/identity/pages/Identity').then(m => ({ default: m.Identity })));
-const CoupleLandingPage = lazy(() => import('./features/admin/couple/pages/CoupleLandingPage').then(m => ({ default: m.CoupleLandingPage })));
-const WebChatPrompt = lazy(() => import('./features/admin/web-chat-prompt/pages/WebChatPrompt').then(m => ({ default: m.WebChatPrompt })));
-const FacebookChatPrompt = lazy(() => import('./features/admin/facebook-chat-prompt/pages/FacebookChatPrompt').then(m => ({ default: m.FacebookChatPrompt })));
-const BlogManager = lazy(() => import('./features/admin/blog/pages/BlogManager').then(m => ({ default: m.BlogManager })));
 
 const FeatureLoadingFallback = () => (
   <div className="min-h-screen bg-slate-50 dark:bg-[#0d1117] transition-colors">
@@ -122,16 +106,13 @@ const FeatureLoadingFallback = () => (
   </div>
 );
 
-const RequireAuth = ({ children }: { children: JSX.Element }) => {
-  const token = localStorage.getItem('token');
+function OpenAdmin() {
   const location = useLocation();
-
-  if (!token) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
-  }
-
-  return children;
-};
+  useEffect(() => {
+    window.location.assign(location.pathname + location.search + location.hash);
+  }, [location.pathname, location.search, location.hash]);
+  return <FeatureLoadingFallback />;
+}
 
 function App({ initialPage }: { initialPage?: { pathname: string; Component: ComponentType } }) {
   const { pathname } = useLocation();
@@ -222,7 +203,7 @@ function App({ initialPage }: { initialPage?: { pathname: string; Component: Com
 
             <Route path="/petlandingpage" element={<PetLandingPage />} />
             <Route path="/tutien" element={<TuTienGame />} />
-            <Route path="/login" element={<Login />} />
+            <Route path="/login" element={<Navigate to="/admin/" replace />} />
             <Route path="/quiz" element={<div className="bg-slate-50 dark:bg-slate-900 min-h-screen p-4 md:p-8"><WebQuizLobby /></div>} />
             <Route path="/quiz/room/:roomId" element={<div className="bg-slate-50 dark:bg-slate-900 min-h-screen p-4 md:p-8 flex items-center justify-center"><WebQuizRoom /></div>} />
             <Route path="/emulator-check" element={<EmulatorCheck />} />
@@ -234,27 +215,7 @@ function App({ initialPage }: { initialPage?: { pathname: string; Component: Com
             <Route path="/digital-detox" element={<DigitalDetox />} />
             <Route path="/poe2-trade-link/*" element={<Poe2TradeLink />} />
             <Route path="/note-daily" element={<NoteDaily />} />
-            <Route path="/admin/*" element={
-              <RequireAuth>
-                <Layout>
-                  <Routes>
-                    <Route path="/" element={<Dashboard />} />
-                    <Route path="/couple" element={<CoupleLandingPage />} />
-                    <Route path="/prompts" element={<Prompts />} />
-                    <Route path="/identity" element={<Identity />} />
-                    <Route path="/control" element={<ControlCenter />} />
-                    <Route path="/users" element={<UserManagement />} />
-                    <Route path="/pets" element={<Pets />} />
-                    <Route path="/logs" element={<Logs />} />
-                    <Route path="/settings" element={<Settings />} />
-                    <Route path="/notifications" element={<Notifications />} />
-                    <Route path="/web-chat-prompt" element={<WebChatPrompt />} />
-                    <Route path="/facebook-chat-prompt" element={<FacebookChatPrompt />} />
-                    <Route path="/blog" element={<BlogManager />} />
-                  </Routes>
-                </Layout>
-              </RequireAuth>
-            } />
+            <Route path="/admin/*" element={<OpenAdmin />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>

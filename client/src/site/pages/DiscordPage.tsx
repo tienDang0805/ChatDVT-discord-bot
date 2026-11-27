@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, ChevronDown, FileText, Gamepad2, Image, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../../shared/hooks/usePageMeta';
-import { usePageTracker } from '../../shared/hooks/usePageTracker';
 import { Mascot } from '../components/Mascot';
 import { ProductProof } from '../components/ProductProof';
 import { SiteLayout } from '../components/SiteLayout';
@@ -161,7 +160,6 @@ export function DiscordPage() {
     schema: 'software',
     schemaName: 'ChatDVT',
   });
-  usePageTracker('DiscordBot');
 
   const [proofIndex, setProofIndex] = useState(0);
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);

@@ -205,21 +205,20 @@ export const BlogManager = () => {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-orange-500">Content</p>
           <h1 className="flex items-center gap-3 text-3xl font-black text-slate-900 dark:text-white"><Newspaper /> {t('pages.blog')}</h1>
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t('pages.blogDesc')}</p>
         </div>
-        <button type="button" onClick={newPost} className="inline-flex h-11 items-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white transition hover:bg-orange-600 dark:bg-white dark:text-slate-900 dark:hover:bg-orange-500 dark:hover:text-white">
+        <button type="button" onClick={newPost} className="cc-button cc-button--primary">
           <Plus size={17} /> {isEn ? 'New post' : 'Bài mới'}
         </button>
       </header>
 
       <div className="grid gap-6 xl:grid-cols-[280px_minmax(0,1fr)]">
-        <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-[#131923]">
+        <aside className="h-fit cc-editor-panel border p-3 ">
           <p className="px-2 pb-3 pt-1 text-xs font-bold uppercase tracking-wider text-slate-400">{isEn ? 'Posts' : 'Bài viết'} ({posts.length})</p>
           <div className="space-y-2">
             {posts.map((post) => (
-              <button key={post.id} type="button" onClick={() => selectPost(post)} className={`w-full rounded-xl border p-3 text-left transition ${selectedId === post.id ? 'border-orange-400 bg-orange-50 dark:bg-orange-500/10' : 'border-transparent hover:bg-slate-50 dark:hover:bg-slate-800/60'}`}>
+              <button key={post.id} type="button" onClick={() => selectPost(post)} className={`w-full rounded-xl border p-3 text-left transition ${selectedId === post.id ? 'cc-editor-selected' : 'border-transparent hover:bg-slate-50 dark:hover:bg-slate-800/60'}`}>
                 <div className="mb-2 flex flex-wrap items-center gap-1.5">
                   <span className={`inline-flex rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wider ${post.status === 'published' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}`}>{post.status === 'published' ? (isEn ? 'Published' : 'Đã đăng') : (isEn ? 'Draft' : 'Bản nháp')}</span>
                   <span className="inline-flex rounded-full bg-orange-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-orange-700 dark:bg-orange-500/15 dark:text-orange-300">{getBlogCategoryMeta(post.category, post).label[isEn ? 'en' : 'vi']}</span>
@@ -232,7 +231,7 @@ export const BlogManager = () => {
           </div>
         </aside>
 
-        <main className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#131923] sm:p-6">
+        <section className="min-w-0 cc-editor-panel border p-4  sm:p-6">
           {selectedId === null && draft.slug === DEFAULT_BLOG_POST.slug && (
             <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
               {isEn ? <>This is the Part 1 post currently shown on the public site. Click <strong>Publish</strong> to add it to the database; edit it here afterward.</> : <>Đây là bài Phần 1 đang hiển thị ngoài trang public. Bấm <strong>Publish</strong> để đưa nó vào database; từ lần sau sửa trực tiếp tại đây.</>}
@@ -282,7 +281,7 @@ export const BlogManager = () => {
 
           <div className="mt-6">
             <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">{isEn ? 'Content' : 'Nội dung'}</span>
-            <div className="sticky top-3 z-10 mb-2 flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-slate-50/95 p-2 backdrop-blur dark:border-slate-700 dark:bg-[#0f141c]/95">
+            <div className="sticky top-3 z-10 mb-2 flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-slate-50/95 p-2 dark:border-slate-700 dark:bg-[#0f141c]/95">
               <button type="button" className={toolbarButton} title={isEn ? 'Paragraph' : 'Đoạn văn'} onMouseDown={(event) => { event.preventDefault(); runCommand('formatBlock', '<p>'); }}>P</button>
               <button type="button" className={toolbarButton} title={isEn ? 'Heading' : 'Tiêu đề mục'} onMouseDown={(event) => { event.preventDefault(); runCommand('formatBlock', '<h2>'); }}><Heading2 size={17} /></button>
               <button type="button" className={toolbarButton} title={isEn ? 'Bold' : 'In đậm'} onMouseDown={(event) => { event.preventDefault(); runCommand('bold'); }}><Bold size={17} /></button>
@@ -308,14 +307,14 @@ export const BlogManager = () => {
           <footer className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5 dark:border-slate-800">
             <div className="flex items-center gap-2">
               {selectedId && <button type="button" onClick={remove} className="inline-flex h-11 items-center gap-2 rounded-xl border border-red-200 px-4 text-sm font-bold text-red-600 transition hover:bg-red-50 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10"><Trash2 size={16} /> {isEn ? 'Delete' : 'Xoá'}</button>}
-              {draft.status === 'published' && draft.slug && <a href={`/blog/${draft.slug}`} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-600 transition hover:border-orange-400 hover:text-orange-600 dark:border-slate-700 dark:text-slate-300"><ExternalLink size={16} /> {isEn ? 'View post' : 'Xem bài'}</a>}
+              {draft.status === 'published' && draft.slug && <a href={`/blog/${draft.slug}`} target="_blank" rel="noreferrer" className="cc-button cc-button--secondary"><ExternalLink size={16} /> {isEn ? 'View post' : 'Xem bài'}</a>}
             </div>
             <div className="flex items-center gap-2">
-              <button type="button" disabled={saving} onClick={() => save('draft')} className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 text-sm font-bold text-slate-700 transition hover:border-orange-400 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200"><Save size={16} /> {isEn ? 'Save draft' : 'Lưu nháp'}</button>
-              <button type="button" disabled={saving} onClick={() => save('published')} className="inline-flex h-11 items-center gap-2 rounded-xl bg-orange-500 px-5 text-sm font-bold text-white transition hover:bg-orange-600 disabled:opacity-50">{saving ? <Loader2 size={16} className="animate-spin" /> : <Newspaper size={16} />} Publish</button>
+              <button type="button" disabled={saving} onClick={() => save('draft')} className="cc-button cc-button--secondary"><Save size={16} /> {isEn ? 'Save draft' : 'Lưu nháp'}</button>
+              <button type="button" disabled={saving} onClick={() => save('published')} className="cc-button cc-button--primary">{saving ? <Loader2 size={16} className="animate-spin" /> : <Newspaper size={16} />} Publish</button>
             </div>
           </footer>
-        </main>
+        </section>
       </div>
     </div>
   );

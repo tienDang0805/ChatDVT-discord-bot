@@ -1,3 +1,9 @@
+import { checkStorage } from './control-center/health';
+import { createAdminShellRouter } from './control-center/shell';
+import { createSessionRouter } from './control-center/session';
+import { auditAdminMutation, recordActivity } from './control-center/activity';
+import { publicWebsiteRoutes } from './control-center/website';
+import { controlCenterRoutes } from './control-center/routes';
 import { createPublicPageHandler } from './public-renderer';
 import express from 'express';
 import path from 'path';
@@ -309,14 +315,23 @@ app.post('/api/activity-token', async (req, res) => {
 
 // Public feature routers must be mounted before the global API auth gate.
 app.use('/api', poe2TradeRoutes);
+app.get('/api/health', async (_req, res) => {
+  const storage = await checkStorage();
+  const ready = storage.database === 'reachable' && storage.analytics === 'ready';
+  res.status(ready ? 200 : 503).json({ ready });
+});
+app.use(publicWebsiteRoutes);
+app.use('/api/admin/v1/session', createSessionRouter(recordActivity));
+app.use('/api/admin/v1', controlCenterRoutes);
 
 // Protect API Routes (except public routes)
 app.use((req, res, next) => {
+    const requestPath = req.path.toLowerCase();
     if (req.path === '/api/login' || req.path === '/api/health' || req.path === '/api/bot-info' || req.path === '/api/track' || req.path === '/api/mobile/widget-summary' || (req.method === 'GET' && req.path.startsWith('/api/blog/')) || req.path.startsWith('/api/web-quiz/') || req.path === '/api/food-wheel' || req.path === '/api/excuse-generator' || req.path === '/api/handsome-analyzer' || req.path === '/api/cv-reviewer' || req.path.startsWith('/api/music/') || req.path === '/api/8d-chat' || req.path.startsWith('/api/numerology') || req.path.startsWith('/api/gender-quiz') || req.path.startsWith('/api/astrology') || req.path.startsWith('/api/tarot') || req.path === '/api/magic-ball' || req.path === '/api/deep-status' || req.path.startsWith('/api/burnout-check') || req.path.startsWith('/api/weather') || req.path === '/api/poem-generator' || req.path === '/api/chibi-sticker' || req.path.startsWith('/api/face-reader') || req.path.startsWith('/api/dream-interpreter') || req.path.startsWith('/api/tech-duel') || req.path.startsWith('/api/english/') || req.path === '/api/web-chat' || req.path.startsWith('/api/detox') || req.path.startsWith('/api/gym8d') || req.path === '/api/facebook/webhook' || req.path.startsWith('/api/ping-sos') || req.path === '/api/activity-token' || req.path === '/api/tutien-story' || req.path === '/api/tutien-init' || req.path.startsWith('/api/deeplink')) {
         return next();
     }
-    if (req.path.startsWith('/api/')) {
-        return authenticateToken(req, res, next);
+    if (requestPath.startsWith('/api/')) {
+        return authenticateToken(req, res, () => auditAdminMutation(req, res, next));
     }
     next();
 });
@@ -637,6 +652,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:#0d1117;color:#c9d1d9;l
 const CLIENT_BUILD_PATH = path.join(__dirname, '../../client/dist');
 
 app.use(createSeoRoutes());
+app.use(createAdminShellRouter(CLIENT_BUILD_PATH));
 
 app.get('/profile', (_req, res) => res.redirect(301, '/me'));
 app.get('/chatDVT', (_req, res) => res.redirect(301, '/discord'));

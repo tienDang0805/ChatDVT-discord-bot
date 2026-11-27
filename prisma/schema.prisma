@@ -359,3 +359,32 @@ model GymPushSubscription {
 
   @@index([code])
 }
+
+model WebsiteEvent {
+  id        Int      @id @default(autoincrement())
+  kind      String
+  path      String
+  source    String
+  visitorId String
+  sessionId String
+  version   String?
+  network   String?
+  classified Boolean @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([classified, kind, createdAt])
+  @@index([kind, createdAt])
+}
+
+model AdminActivity {
+  id        Int      @id @default(autoincrement())
+  action    String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model WebsiteVisitorExclusion {
+  visitorId String @id
+}

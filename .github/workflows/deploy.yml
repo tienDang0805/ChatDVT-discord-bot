@@ -20,9 +20,11 @@ jobs:
       - name: Install Dependencies & Build
         run: |
           npm install
+          npx prisma generate
           npm run build # Builds backend, browser assets, and the public HTML renderer
           npm run test:cache
           npm run test:seo
+          node --test tests/control-center.test.cjs
 
       # --- REMOVE NODE_MODULES (To save transfer time) ---
       # We will install PROD dependencies on server
@@ -40,7 +42,7 @@ jobs:
               'DISCORD_CHANNEL_ID', 'SYSTEM_PROMPT', 'BEAUTY_CHANNEL_ID', 
               'BEAUTY_INTERVAL_MINUTES', 'ADMIN_ID', 'AUTO_REPLY_PROMPT', 
               'PORT', 'ADMIN_USERNAME', 'ADMIN_PASSWORD', 'JWT_SECRET', 'DATABASE_URL',
-              'NASA_API_KEY', 'DiscrodTrackingWebhook',
+              'NASA_API_KEY', 'DiscrodTrackingWebhook', 'DVT_TRAFFIC_EDGE_SECRET',
               'FB_PAGE_ACCESS_TOKEN', 'FB_VERIFY_TOKEN', 'FB_APP_SECRET',
               'DISCORD_CLIENT_SECRET', 'VITE_DISCORD_CLIENT_ID'
             ];
@@ -68,6 +70,7 @@ jobs:
           AUTO_REPLY_PROMPT: ${{ secrets.AUTO_REPLY_PROMPT }}
           PORT: ${{ secrets.PORT }}
           NASA_API_KEY: ${{ secrets.NASA_API_KEY }}
+          DVT_TRAFFIC_EDGE_SECRET: ${{ secrets.DVT_TRAFFIC_EDGE_SECRET }}
           ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
@@ -124,8 +127,17 @@ jobs:
 
             # --- 5. Generate Prisma Client (Force version to match package.json) ---
             npx prisma@5.22.0 generate
-            npx prisma@5.22.0 db push --accept-data-loss
+            npx prisma@5.22.0 db push || exit 1
 
             # 6. Restart App (Force update environment variables)
             pm2 restart discord-bot --update-env || pm2 start dist/index.js --name "discord-bot"
-            pm2 save
+            app_port=$(node -r dotenv/config -e 'process.stdout.write(String(process.env.PORT || 3000))')
+            for attempt in $(seq 1 15); do
+              if curl -fsS --max-time 4 "http://127.0.0.1:${app_port}/api/health" >/dev/null; then
+                pm2 save
+                exit $?
+              fi
+              sleep 2
+            done
+            echo "Admin API did not pass its database and schema readiness check." >&2
+            exit 1

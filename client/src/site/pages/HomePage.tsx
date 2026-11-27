@@ -11,7 +11,6 @@ import {
   type BlogPostSummary,
 } from '../../shared/types/blog';
 import { usePageMeta } from '../../shared/hooks/usePageMeta';
-import { usePageTracker } from '../../shared/hooks/usePageTracker';
 import { useLanguage } from '../../shared/i18n/LanguageContext';
 import { SiteLayout } from '../components/SiteLayout';
 import { MobileStack } from '../components/MobileStack';
@@ -260,6 +259,5 @@ export function HomePage() {
   const { locale } = useLanguage();
   const { title, description } = HOME_PAGE_META[locale];
   usePageMeta(title, { description, schema: 'website' });
-  usePageTracker('Home');
   return <SiteLayout><HomeContent /></SiteLayout>;
 }

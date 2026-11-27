@@ -10,21 +10,21 @@ interface LanguageContextValue {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
+export function LanguageProvider({ children, preferenceKey = APP_LANGUAGE_KEY }: { children: React.ReactNode; preferenceKey?: string }) {
   const location = useLocation();
   const navigate = useNavigate();
   const isAdmin = location.pathname === '/login' || location.pathname === '/admin' || location.pathname.startsWith('/admin/');
-  const [adminLocale, setAdminLocale] = useState<AppLocale>(() => typeof localStorage !== 'undefined' && localStorage.getItem(APP_LANGUAGE_KEY) === 'en' ? 'en' : 'vi');
+  const [adminLocale, setAdminLocale] = useState<AppLocale>(() => typeof localStorage !== 'undefined' && localStorage.getItem(preferenceKey) === 'en' ? 'en' : 'vi');
   const locale = isAdmin ? adminLocale : localeFromPath(location.pathname);
 
   useEffect(() => {
     void i18n.changeLanguage(locale);
     document.documentElement.lang = locale;
-    localStorage.setItem(APP_LANGUAGE_KEY, locale);
-  }, [locale]);
+    localStorage.setItem(preferenceKey, locale);
+  }, [locale, preferenceKey]);
 
   const changeLocale = useCallback((next: AppLocale) => {
-    localStorage.setItem(APP_LANGUAGE_KEY, next);
+    localStorage.setItem(preferenceKey, next);
     if (isAdmin) {
       setAdminLocale(next);
       void i18n.changeLanguage(next);
@@ -33,18 +33,18 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     navigate(`${localizePath(location.pathname, next)}${location.search}${location.hash}`);
-  }, [isAdmin, location.hash, location.pathname, location.search, navigate]);
+  }, [isAdmin, location.hash, location.pathname, location.search, navigate, preferenceKey]);
 
   useEffect(() => {
     if (!isAdmin) return;
     const sync = () => {
-      const next = localStorage.getItem(APP_LANGUAGE_KEY) === 'en' ? 'en' : 'vi';
+      const next = localStorage.getItem(preferenceKey) === 'en' ? 'en' : 'vi';
       setAdminLocale(next);
       void i18n.changeLanguage(next);
     };
     window.addEventListener('app-language-changed', sync);
     return () => window.removeEventListener('app-language-changed', sync);
-  }, [isAdmin]);
+  }, [isAdmin, preferenceKey]);
 
   const value = useMemo(() => ({ locale, changeLocale, pathFor: (path: string) => localizePath(path, locale) }), [changeLocale, locale]);
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;

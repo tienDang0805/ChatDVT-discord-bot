@@ -27,7 +27,6 @@ import remarkGfm from 'remark-gfm';
 import { sendWebChatMessage } from '../../shared/api';
 import { getStoredGeminiKey, useGeminiKey } from '../../shared/components/GeminiKeyInput';
 import { usePageMeta } from '../../shared/hooks/usePageMeta';
-import { usePageTracker } from '../../shared/hooks/usePageTracker';
 import { useBotInfo } from '../../shared/hooks/useBotInfo';
 import {
   clearWebChatHistory,
@@ -303,7 +302,6 @@ function ChatContent() {
     schema: 'webapp',
     schemaName: 'ChatDVT Chat',
   });
-  usePageTracker('ChatDVTChat');
 
   const botInfo = useBotInfo();
   const { geminiKey, saveGeminiKey } = useGeminiKey();

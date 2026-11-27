@@ -4,7 +4,6 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { getPublishedBlogPosts } from '../../shared/api';
 import { BLOG_COVER_IMAGES, DEFAULT_BLOG_POST, FALLBACK_BLOG_SUMMARIES } from '../../shared/data/defaultBlogPost';
 import { usePageMeta } from '../../shared/hooks/usePageMeta';
-import { usePageTracker } from '../../shared/hooks/usePageTracker';
 import {
   BLOG_CATEGORIES,
   getBlogCategoryMeta,
@@ -50,7 +49,6 @@ export function BlogPage() {
     keywords: 'blog mobile developer, AI Agent, MCP, React Native, Android, ChatDVT, Discord bot, side project, Tiến Đặng',
     schema: 'blog',
   });
-  usePageTracker('Blog');
 
   useEffect(() => {
     getPublishedBlogPosts()

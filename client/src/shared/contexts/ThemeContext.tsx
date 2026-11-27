@@ -9,24 +9,24 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const ThemeProvider: React.FC<{ children: React.ReactNode; storageKey?: string; initialTheme?: Theme }> = ({ children, storageKey = 'theme', initialTheme = 'dark' }) => {
   // Server and first client render agree; restore the preference after hydration.
-  const [theme, setTheme] = useState<Theme>('dark');
+  const [theme, setTheme] = useState<Theme>(initialTheme);
   const [restored, setRestored] = useState(false);
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('theme');
+      const saved = localStorage.getItem(storageKey);
       if (saved === 'light' || saved === 'dark') setTheme(saved);
     } catch { /* Storage can be unavailable. */ }
     setRestored(true);
-  }, []);
+  }, [storageKey]);
   useEffect(() => {
     if (!restored) return;
     const root = document.documentElement;
     root.classList.remove('light', 'dark');
     root.classList.add(theme);
-    try { localStorage.setItem('theme', theme); } catch { /* Optional preference. */ }
-  }, [theme, restored]);
+    try { localStorage.setItem(storageKey, theme); } catch { /* Optional preference. */ }
+  }, [theme, restored, storageKey]);
 
   const toggleTheme = () => {
     setTheme(prev => prev === 'light' ? 'dark' : 'light');

@@ -149,7 +149,7 @@ export function Notifications() {
                 <Bell size={24} className="text-primary" aria-hidden />
                 <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{copy.title}</h1>
             </header>
-            <section aria-labelledby="riki-settings-title" className="rounded-xl border border-slate-200 bg-white px-4 py-5 dark:border-slate-700 dark:bg-surface sm:p-6">
+            <section aria-labelledby="riki-settings-title" className="cc-editor-panel border px-4 py-5 sm:p-6">
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
                     <h2 id="riki-settings-title" className="text-lg font-semibold text-slate-900 dark:text-white">Riki Class Monitor</h2>
                     {!loading && !loadError && (
@@ -217,11 +217,11 @@ export function Notifications() {
                             </label>
                             <div className="flex flex-wrap items-center gap-3 border-t border-slate-200 pt-4 dark:border-slate-700">
                                 <button type="submit" disabled={!canSave || saving}
-                                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-slate-950 hover:brightness-95 disabled:opacity-50">
+                                    className="cc-button cc-button--primary">
                                     <Save size={16} aria-hidden /> {saving ? copy.saving : copy.save}
                                 </button>
                                 <button type="button" disabled={!channelAvailable || testing} onClick={() => void sendTest()}
-                                    className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800">
+                                    className="cc-button cc-button--secondary">
                                     <Send size={16} aria-hidden /> {testing ? copy.testing : copy.test}
                                 </button>
                                 {savedNotice && <p role="status" className="text-sm text-emerald-800 dark:text-emerald-300">{copy.saved}</p>}

@@ -1,10 +1,11 @@
 import { Router } from 'express';
 import jwt from 'jsonwebtoken';
+import { z } from 'zod';
 import { prisma } from '../../database/prisma';
 import { bot } from '../../bot/client';
 import { geminiService } from '../../bot/services/gemini';
 import { userIdentityService } from '../../bot/services/identity';
-import { authenticateToken, JWT_SECRET, verifyAdminCredentials } from '../middleware/auth';
+import { JWT_SECRET, verifyAdminCredentials } from '../middleware/auth';
 import { loginRateLimiter } from '../middleware/security';
 
 const router = Router();
@@ -200,9 +201,13 @@ router.get('/gemini-api-key', async (req, res) => {
     }
 });
 
+const configScope = z.string().regex(/^(?:global|\d{17,20})$/).optional();
+
 router.post('/gemini-api-key', async (req, res) => {
+    const parsed = z.object({ guildId: configScope, apiKey: z.string().trim().max(512).nullish() }).safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid Gemini configuration.' });
     try {
-        const { guildId, apiKey } = req.body;
+        const { guildId, apiKey } = parsed.data;
         if (guildId && guildId !== 'global') {
             await prisma.guildConfig.upsert({
                 where: { guildId },
@@ -258,9 +263,15 @@ router.get('/bot-persona', async (req, res) => {
     }
 });
 
+const personaField = z.string().max(12_000).nullish();
 router.post('/bot-persona', async (req, res) => {
+    const parsed = z.object({
+        guildId: configScope, identity: personaField, purpose: personaField,
+        hobbies: personaField, personality: personaField, writing_style: personaField,
+    }).safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid persona configuration.' });
     try {
-        const { identity, purpose, hobbies, personality, writing_style, guildId } = req.body;
+        const { identity, purpose, hobbies, personality, writing_style, guildId } = parsed.data;
         const personaData = { identity: identity || '', purpose: purpose || '', hobbies: hobbies || '', personality: personality || '', writing_style: writing_style || '' };
         const personaStr = JSON.stringify(personaData);
 

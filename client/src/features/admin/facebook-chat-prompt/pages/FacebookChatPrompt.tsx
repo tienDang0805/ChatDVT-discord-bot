@@ -130,7 +130,7 @@ export const FacebookChatPrompt = () => {
           <p className="font-semibold text-slate-900 dark:text-white">{loadError}</p>
           <button
             onClick={fetchPrompt}
-            className="mt-4 rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-blue-700"
+            className="mt-4 cc-button cc-button--primary"
           >
             {isEn ? 'Try again' : 'Thử lại'}
           </button>
@@ -167,21 +167,21 @@ export const FacebookChatPrompt = () => {
           <button
             onClick={handleSetupProfile}
             disabled={isSettingUpProfile}
-            className="flex items-center gap-1.5 rounded-xl border border-blue-500/30 bg-blue-500/5 px-4 py-2.5 text-sm font-medium text-blue-600 transition-all hover:bg-blue-500/10 disabled:cursor-not-allowed disabled:opacity-40"
+            className="cc-button cc-button--secondary"
           >
             <Settings2 size={14} /> {isSettingUpProfile ? (isEn ? 'Configuring...' : 'Đang cấu hình...') : (isEn ? 'Configure FB menu' : 'Cấu hình menu FB')}
           </button>
           <button
             onClick={handleReset}
             disabled={!hasChanges}
-            className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 transition-all hover:border-blue-500/50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-[#1f2937] dark:text-slate-400"
+            className="cc-button cc-button--secondary"
           >
             <RotateCcw size={14} /> {isEn ? 'Undo' : 'Hoàn tác'}
           </button>
           <button
             onClick={handleSave}
             disabled={!canSave}
-            className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-blue-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+            className="cc-button cc-button--primary"
           >
             <Save size={14} /> {isSaving ? (isEn ? 'Saving...' : 'Đang lưu...') : (isEn ? 'Save Prompt' : 'Lưu Prompt')}
           </button>
@@ -202,10 +202,10 @@ export const FacebookChatPrompt = () => {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#131923]">
+      <div className="overflow-hidden cc-editor-panel border">
         <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700/50 dark:bg-[#0d1117]/50">
           <div className="flex items-center gap-3">
-            <span className="text-xs font-bold uppercase tracking-widest text-blue-600">Messenger System Prompt</span>
+            <span className="text-xs font-bold uppercase tracking-widest text-primary">Messenger System Prompt</span>
             {hasChanges && (
               <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-500">
                 {isEn ? 'Unsaved' : 'Chưa lưu'}
@@ -248,7 +248,7 @@ export const FacebookChatPrompt = () => {
       </div>
 
       <div className="rounded-xl border border-blue-500/15 bg-blue-500/5 p-4">
-        <h3 className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-blue-600">
+        <h3 className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
           <MessageCircle size={15} /> {isEn ? 'Current Messenger flow' : 'Flow Messenger đang dùng'}
         </h3>
         <ul className="space-y-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">

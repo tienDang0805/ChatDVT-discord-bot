@@ -10,25 +10,20 @@ const api = axios.create({
 
 // Interceptor to add token
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
+  const token = window.location.pathname.startsWith('/admin/') ? null : localStorage.getItem('token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
 });
 
-// Interceptor to handle 401/403
+export const adminSessionExpired = 'dvt-admin-session-expired';
 api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response && (error.response.status === 401 || error.response.status === 403)) {
-      const isAdminRoute = window.location.pathname.startsWith('/admin');
-      if (isAdminRoute) {
-        localStorage.removeItem('token');
-        if (window.location.pathname !== '/login') {
-          window.location.href = '/login';
-        }
-      }
+  response => response,
+  error => {
+    if (error.response?.status === 401 && window.location.pathname.startsWith('/admin/')
+        && error.config?.url !== '/admin/v1/session') {
+      window.dispatchEvent(new Event(adminSessionExpired));
     }
     return Promise.reject(error);
   }

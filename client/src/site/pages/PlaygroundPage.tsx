@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { usePageMeta } from '../../shared/hooks/usePageMeta';
-import { usePageTracker } from '../../shared/hooks/usePageTracker';
 import { useLanguage } from '../../shared/i18n/LanguageContext';
 import { PageIntro } from '../components/PageIntro';
 import { SiteLayout } from '../components/SiteLayout';
@@ -35,7 +34,6 @@ export function PlaygroundPage() {
   const dialog = useRef<HTMLDialogElement>(null), detailTrigger = useRef<HTMLButtonElement | null>(null);
   const hasFeatures = collectionItems.length > 0 || collectionArchive.length > 0;
   usePageMeta('Playground — Đặng Văn Tiến', { description: hasFeatures ? (en ? 'Explore a few features, games and fun little tools made by Tiến.' : 'Tool, game và mấy project Tiến làm ngoài giờ.') : (en ? 'Tiến’s tools, games and side projects are being updated.' : 'Các tool, game và side project của Tiến đang được cập nhật.'), schema: 'collection' });
-  usePageTracker('Playground');
   function update(key: string, val: string) { const next = new URLSearchParams(params); if (!val || val === 'all') next.delete(key); else next.set(key, val); setParams(next, { replace: true }); }
   const matches = (item: SiteItem) => (category === 'all' || categoryOf(item) === category) && `${item.title} ${collectionDescription(item, en)} ${item.description} ${item.tags.join(' ')} ${item.requirements.join(' ')}`.toLocaleLowerCase(locale).includes(query.trim().toLocaleLowerCase(locale));
   const items = collectionItems.filter(matches), archive = collectionArchive.filter(matches);

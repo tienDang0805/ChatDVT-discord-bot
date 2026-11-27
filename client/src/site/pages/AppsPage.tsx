@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { WALLPAPER_APP } from '../../../../src/shared/desktopApps';
 import { usePageMeta } from '../../shared/hooks/usePageMeta';
-import { usePageTracker } from '../../shared/hooks/usePageTracker';
 import { useLanguage } from '../../shared/i18n/LanguageContext';
 import { PageIntro } from '../components/PageIntro';
 import { SiteLayout } from '../components/SiteLayout';
@@ -12,7 +11,6 @@ export function AppsPage() {
     description: en ? 'Apps and software built by Đặng Văn Tiến. TD-WallpaperEngine for Windows, with screenshots, downloads and source code.' : 'Các app và phần mềm Đặng Văn Tiến tự làm. TD-WallpaperEngine cho Windows, kèm ảnh giao diện, bản tải và source code.',
     schema: 'collection',
   });
-  usePageTracker('Apps');
   return <SiteLayout><div className="site-container apps-page">
     <PageIntro id="apps-title" eyebrow={en ? 'APPS / INDEPENDENT PROJECTS' : 'ỨNG DỤNG / DỰ ÁN CÁ NHÂN'} lines={en ? ['Apps', '& software.'] : ['Ứng dụng', '& phần mềm.']} description={<p>{en ? 'Apps I build and use myself. Here are the screenshots, source code and downloads.' : 'Những app mình tự làm và sử dụng. Có ảnh giao diện, source code và bản tải để bạn dùng thử.'}</p>} />
     <article className="apps-featured">

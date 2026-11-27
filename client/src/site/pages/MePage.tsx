@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Download, Github, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../../shared/hooks/usePageMeta';
-import { usePageTracker } from '../../shared/hooks/usePageTracker';
 import { useLanguage } from '../../shared/i18n/LanguageContext';
 import { SiteLayout } from '../components/SiteLayout';
 import { AnimatedHeadline } from '../components/AnimatedHeadline';
@@ -19,7 +18,6 @@ export function MePage() {
   const en = locale === 'en', language = en ? 1 : 0;
   const meta = ME_PAGE_META[locale];
   usePageMeta(meta.title, { description: meta.description, schema: 'profile' });
-  usePageTracker('Me');
   const [project, setProject] = useState<(typeof contributions)[number] | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const projectTrigger = useRef<HTMLButtonElement | null>(null);
@@ -48,7 +46,7 @@ export function MePage() {
             : <>Mình là Tiến. Mình làm ứng dụng mobile cho doanh nghiệp, từ phát triển tính năng đến debug trên thiết bị thật. Ngoài giờ, mình phát triển ChatDVT và viết về những gì học được khi làm sản phẩm.</>}</p>
           <div className="me-hero-actions">
             <a className="me-button me-button-primary" href="#experience">{en ? 'View experience' : 'Xem kinh nghiệm'}</a>
-            <a className="me-button" href="/downloads/Dang_Van_Tien_CV_Public.pdf" download>
+            <a className="me-button" href="/api/website/cv/download" download>
               <Download size={17} aria-hidden="true" />
               {en ? 'View CV' : 'Xem CV'}
             </a>
