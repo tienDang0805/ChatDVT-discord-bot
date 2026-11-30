@@ -1,4 +1,4 @@
-import { Router, type RequestHandler } from 'express';
+import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../../database/prisma';
 import { bot } from '../../bot/client';
@@ -6,17 +6,11 @@ import { requireAdminSession } from './session';
 import { report } from './website';
 import { deviceExcluded, setDeviceExcluded } from './traffic-quality';
 import { checkStorage } from './health';
+import { careerRoutes } from './career';
+import { handle } from './http';
 
 export const controlCenterRoutes = Router();
 controlCenterRoutes.use(requireAdminSession);
-
-const handle = (handler: RequestHandler): RequestHandler => async (req, res, next) => {
-    try {
-        await handler(req, res, next);
-    } catch {
-        res.status(503).json({ error: 'Data is temporarily unavailable. Try again shortly.' });
-    }
-};
 
 for (const route of ['analytics', 'cv'] as const) {
     controlCenterRoutes.get(`/website/${route}`, handle(async (req, res) => {
@@ -24,6 +18,8 @@ for (const route of ['analytics', 'cv'] as const) {
         return result ? res.json(result) : res.status(400).json({ error: 'Choose a valid date range of up to 366 days.' });
     }));
 }
+
+controlCenterRoutes.use('/website/career', careerRoutes);
 
 controlCenterRoutes.get('/system/activity', handle(async (_req, res) => {
     res.json(await prisma.adminActivity.findMany({

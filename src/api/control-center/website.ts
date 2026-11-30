@@ -11,6 +11,9 @@ import { eligibleTraffic } from './traffic-quality';
 
 const uuid = z.string().uuid();
 const source = z.string().max(100).regex(/^[a-z0-9.-]+$/);
+const hostname = z.string().max(100).regex(/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*$/);
+export const recruitingSources = ['linkedin', 'github', 'email', 'job-board'] as const;
+const taggedSource = z.enum(recruitingSources);
 const sitePath = z.string().max(180).regex(/^\/(?:en(?:\/|$))?(?:(?:me|blog(?:\/[a-zA-Z0-9_-]+)?|playground|apps(?:\/td-wallpaperengine)?|discord|chat|ecosystem)\/?)?$/);
 const event = z.object({
     kind: z.enum(['page_view', 'project_view', 'contact_click', 'github_click', 'external_link_click']),
@@ -21,10 +24,14 @@ function visitor(req: Request) {
     const visitorId = uuid.safeParse(readCookie(req, 'dvt_visitor'));
     const sessionId = uuid.safeParse(readCookie(req, 'dvt_visit'));
     const attribution = source.safeParse(readCookie(req, 'dvt_source'));
+    const tagged = readCookie(req, 'dvt_campaign') === 'recruiting' && taggedSource.safeParse(attribution.data).success;
+    const referrer = hostname.safeParse(readCookie(req, 'dvt_referrer'));
     return {
         visitorId: visitorId.success ? visitorId.data : randomUUID(),
         sessionId: sessionId.success ? sessionId.data : randomUUID(),
-        source: attribution.success ? attribution.data : 'direct',
+        source: attribution.success && (tagged || hostname.safeParse(attribution.data).success) ? attribution.data : 'direct',
+        campaign: tagged ? 'recruiting' : null,
+        referrerHost: referrer.success ? referrer.data : null,
     };
 }
 
@@ -89,18 +96,25 @@ publicWebsiteRoutes.get(cvPaths, (req, res) => {
 
 const day = 86_400_000;
 const offset = 7 * 60 * 60 * 1000;
-const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
+export const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
     const parsed = new Date(value);
     return Number.isFinite(+parsed) && parsed.toISOString().slice(0, 10) === value;
 });
 const rangeQuery = z.object({ from: dateOnly, to: dateOnly });
 
-export async function report(query: unknown, downloads: boolean) {
+export function websiteDateRange(query: unknown) {
     const parsed = rangeQuery.safeParse(query);
     if (!parsed.success) return null;
     const from = +new Date(parsed.data.from) - offset;
     const to = +new Date(parsed.data.to) - offset + day;
     if (from >= to || to - from > 366 * day) return null;
+    return { ...parsed.data, startMs: from, endMs: to };
+}
+
+export async function report(query: unknown, downloads: boolean) {
+    const dates = websiteDateRange(query);
+    if (!dates) return null;
+    const { startMs: from, endMs: to } = dates;
     const start = new Date(from).toISOString();
     const end = new Date(to).toISOString();
     const exclusions = await prisma.websiteVisitorExclusion.findMany({ select: { visitorId: true } });

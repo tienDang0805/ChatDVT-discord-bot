@@ -28,7 +28,7 @@ export function SiteLayout(props: SiteLayoutProps) {
 }
 
 function SiteFrame({ children, hideFooter = false, hideFooterContact = false }: SiteLayoutProps) {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, search } = useLocation();
   const { theme, toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -54,7 +54,7 @@ function SiteFrame({ children, hideFooter = false, hideFooterContact = false }: 
     const onLink = (event: MouseEvent) => trackWebsiteLink(event, pathname);
     document.addEventListener('click', onLink);
     return () => document.removeEventListener('click', onLink);
-  }, [pathname]);
+  }, [pathname, search]);
 
   function handleCopyEmail() {
     trackWebsite('contact_click', pathname);
@@ -181,7 +181,7 @@ function SiteFrame({ children, hideFooter = false, hideFooterContact = false }: 
               </button>
             </div>
 
-            <a className="footer-card footer-card--linkedin" role="listitem" href={profile.linkedin} target="_blank" rel="noreferrer">
+            <a className="footer-card footer-card--linkedin" role="listitem" href={profile.linkedin} target="_blank" rel="noreferrer" data-contact-link>
               <span className="footer-card__sheen" aria-hidden="true" />
               <div className="footer-card__top">
                 <span className="footer-card__badge">

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Download, Github, X } from 'lucide-react';
+import { ArrowUpRight, Download, Github, Mail, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../../shared/hooks/usePageMeta';
 import { useLanguage } from '../../shared/i18n/LanguageContext';
@@ -48,7 +48,11 @@ export function MePage() {
             <a className="me-button me-button-primary" href="#experience">{en ? 'View experience' : 'Xem kinh nghiệm'}</a>
             <a className="me-button" href="/api/website/cv/download" download>
               <Download size={17} aria-hidden="true" />
-              {en ? 'View CV' : 'Xem CV'}
+              {en ? 'Download CV' : 'Tải CV'}
+            </a>
+            <a className="me-button" href={`mailto:${profile.email}`}>
+              <Mail size={17} aria-hidden="true" />
+              {en ? 'Email me' : 'Liên hệ qua email'}
             </a>
             <a className="me-text-link" href={profile.github} target="_blank" rel="noreferrer">
               <Github size={17} aria-hidden="true" />

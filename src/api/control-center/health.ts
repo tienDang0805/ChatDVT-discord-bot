@@ -10,8 +10,9 @@ export async function checkStorage() {
         }
         try {
             await Promise.all([
-                prisma.websiteEvent.findFirst({ select: { classified: true, network: true } }),
+                prisma.websiteEvent.findFirst({ select: { classified: true, network: true, campaign: true, referrerHost: true } }),
                 prisma.websiteVisitorExclusion.findFirst({ select: { visitorId: true } }),
+                prisma.careerOutcome.findFirst({ select: { kind: true, date: true, source: true } }),
                 prisma.adminActivity.findFirst({ select: { id: true } }),
             ]);
             return { database: 'reachable', analytics: 'ready' };

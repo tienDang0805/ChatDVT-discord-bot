@@ -1,6 +1,6 @@
 import { lazy, type ComponentType } from 'react';
 import {
-  Activity, Bell, Bot, FileDown, Globe2, LayoutGrid, LineChart, MessageSquare,
+  Activity, Bell, Bot, Briefcase, FileDown, Globe2, LayoutGrid, LineChart, MessageSquare,
   Newspaper, Server, Settings, Sliders, Terminal, type LucideIcon,
 } from 'lucide-react';
 
@@ -15,6 +15,7 @@ export const workspaces: { id: WorkspaceId; label: string; route: string; icon: 
 
 const Overview = lazy(() => import('../modules/overview/Overview').then(page => ({ default: page.Overview })));
 const Analytics = lazy(() => import('../modules/website/WebsiteReports').then(page => ({ default: page.Analytics })));
+const Career = lazy(() => import('../modules/website/Career').then(page => ({ default: page.Career })));
 const CvManager = lazy(() => import('../modules/website/WebsiteReports').then(page => ({ default: page.CvManager })));
 const BlogManager = lazy(() => import('../../features/admin/blog/pages/BlogManager'));
 const Notifications = lazy(() => import('../../features/admin/notifications/pages/Notifications').then(page => ({ default: page.Notifications })));
@@ -42,6 +43,7 @@ type AdminModule = {
 const defaults = { enabled: true, navigation: true, permissions: ['owner'] as Permission[] };
 export const registry: AdminModule[] = [
   { ...defaults, id: 'overview', label: 'Overview', route: '/admin/', workspace: 'overview', icon: LayoutGrid, component: Overview },
+  { ...defaults, id: 'career', label: 'Career analytics', route: '/admin/website/career', workspace: 'website', icon: Briefcase, component: Career },
   { ...defaults, id: 'analytics', label: 'Analytics', route: '/admin/website/analytics', workspace: 'website', icon: LineChart, component: Analytics },
   { ...defaults, id: 'cv', label: 'CV manager', route: '/admin/website/cv', workspace: 'website', icon: FileDown, component: CvManager },
   { ...defaults, id: 'blog', label: 'Blog management', route: '/admin/website/blog', workspace: 'website', icon: Newspaper, component: BlogManager, retained: true },

@@ -365,6 +365,8 @@ model WebsiteEvent {
   kind      String
   path      String
   source    String
+  campaign  String?
+  referrerHost String?
   visitorId String
   sessionId String
   version   String?
@@ -387,4 +389,14 @@ model AdminActivity {
 
 model WebsiteVisitorExclusion {
   visitorId String @id
+}
+
+model CareerOutcome {
+  id         String @id
+  kind       String
+  date       String
+  source     String?
+  createdAt  DateTime @default(now())
+
+  @@index([date])
 }

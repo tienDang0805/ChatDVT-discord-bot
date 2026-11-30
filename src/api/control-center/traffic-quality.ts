@@ -38,7 +38,7 @@ export async function setDeviceExcluded(req: Request, res: Response, excluded: b
         res.cookie(name, token, { ...options, maxAge: exclusionAge * 1000 });
     } else {
         res.clearCookie(name, options);
-        for (const cookie of ['dvt_visitor', 'dvt_visit', 'dvt_source']) res.clearCookie(cookie, { path: '/' });
+        for (const cookie of ['dvt_visitor', 'dvt_visit', 'dvt_source', 'dvt_campaign', 'dvt_referrer']) res.clearCookie(cookie, { path: '/' });
     }
 }
 
