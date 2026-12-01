@@ -2,9 +2,10 @@ import { useRef, useState } from 'react';
 import { ArrowDownToLine, ArrowUpRight, Briefcase, ChevronDown, Copy, Eye, Github, Globe2, Link2, Linkedin, Mail, Search } from 'lucide-react';
 import { api } from '../../../shared/api';
 import { useAdminCopy } from '../../shared/copy';
-import { adminApi, dateAt, displayTime, rangeUrl, useAdminData } from '../../shared/data';
+import { adminApi, dateAt, displayTime, rangeUrl, useAdminData, type VisitMetadata } from '../../shared/data';
 import { Button, Dialog, Empty, Failure, PageHeading, Panel, Pending } from '../../shared/ui';
 import { AUTHOR_SCHEMA } from '../../../../../src/shared/siteIdentity';
+import { VisitDetails } from './VisitDetails';
 import './career.css';
 
 const endpoint = `${adminApi}/website/career`;
@@ -16,9 +17,9 @@ const placements = ['linkedin', 'github', 'email', 'job-board'];
 const outcomeLabels = { recruiter_contact: 'Recruiter contacted me', interview: 'Interview' } as const;
 type OutcomeKind = keyof typeof outcomeLabels;
 type Outcome = { id: string; kind: OutcomeKind; date: string; source: string | null };
-type Journey = {
+type Journey = VisitMetadata & {
   id: number; source: string; entry: string; portfolio: string; startedAt: string;
-  campaign: string | null; referrerHost: string | null; network: string | null; downloaded: boolean; contacted: boolean;
+  campaign: string | null; referrerHost: string | null; downloaded: boolean; contacted: boolean;
 };
 type Source = { source: string; visits: number; downloads: number; contacts: number };
 type CareerReport = { sources: Source[]; journeys: Journey[]; outcomeCounts: Partial<Record<OutcomeKind, number>>; outcomes: Outcome[] };
@@ -87,7 +88,7 @@ function JourneyList({ journeys }: { journeys: Journey[] }) {
         <div><dt>{t('First page in period')}</dt><dd><code>{row.entry}</code></dd></div>
         <div><dt>{t('Portfolio page')}</dt><dd><code>{row.portfolio}</code></dd></div>
         <div><dt>{t('Referring domain')}</dt><dd>{row.referrerHost || t('Unavailable')}</dd></div>
-        <div><dt>{t('Network')}</dt><dd>{row.network || t('Unavailable')}</dd></div>
+        <VisitDetails visit={row} />
       </dl>
     </details>
   </li>)}</ol>;

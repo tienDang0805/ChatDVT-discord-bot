@@ -40,7 +40,16 @@ export function useAdminData<T>(url: string) {
   };
 }
 
-export type WebsiteEvent = { id: number; kind: string; path: string; source: string; network: string | null; createdAt: string; version: string | null };
+export type VisitMetadata = {
+  network: string | null;
+  locationCity: string | null;
+  locationRegion: string | null;
+  locationCountry: string | null;
+  deviceType: string | null;
+  operatingSystem: string | null;
+  browser: string | null;
+};
+export type WebsiteEvent = VisitMetadata & { id: number; kind: string; path: string; source: string; createdAt: string; version: string | null };
 export type Activity = { id: number; action: string; createdAt: string };
 export type Health = { api: string; database: string; discord: string; analytics: string; discordPingMs: number | null; checkedAt: string };
 export type RankedItem = { label: string; count: number };

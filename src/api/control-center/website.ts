@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { prisma } from '../../database/prisma';
 import { createRateLimiter } from '../middleware/security';
 import { readCookie } from '../middleware/auth';
-import { eligibleTraffic } from './traffic-quality';
+import { eligibleTraffic, visitMetadataFields } from './traffic-quality';
 
 const uuid = z.string().uuid();
 const source = z.string().max(100).regex(/^[a-z0-9.-]+$/);
@@ -18,6 +18,7 @@ const sitePath = z.string().max(180).regex(/^\/(?:en(?:\/|$))?(?:(?:me|blog(?:\/
 const event = z.object({
     kind: z.enum(['page_view', 'project_view', 'contact_click', 'github_click', 'external_link_click']),
     path: sitePath,
+    ipadDesktopMode: z.literal(true).optional(),
 }).strict();
 
 function visitor(req: Request) {
@@ -60,10 +61,11 @@ publicWebsiteRoutes.post('/api/website/events', limitEvents, async (req, res) =>
     if (['cross-site', 'same-site'].includes(req.get('Sec-Fetch-Site') ?? '')) return res.sendStatus(403);
     const parsed = event.safeParse(req.body);
     if (!parsed.success) return res.sendStatus(400);
-    const quality = eligibleTraffic(req);
+    const { ipadDesktopMode, ...data } = parsed.data;
+    const quality = eligibleTraffic(req, ipadDesktopMode);
     if (!quality || !uuid.safeParse(readCookie(req, 'dvt_visit')).success || !uuid.safeParse(readCookie(req, 'dvt_visitor')).success) return res.sendStatus(204);
     try {
-        await prisma.websiteEvent.create({ data: { ...parsed.data, ...visitor(req), ...quality } });
+        await prisma.websiteEvent.create({ data: { ...data, ...visitor(req), ...quality } });
         return res.sendStatus(204);
     } catch {
         return res.sendStatus(503);
@@ -143,7 +145,7 @@ export async function report(query: unknown, downloads: boolean) {
             WHERE ${scope} AND "network" IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 10`,
         prisma.websiteEvent.findMany({
             where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 30,
-            select: { id: true, kind: true, path: true, source: true, network: true, version: true, createdAt: true },
+            select: { id: true, kind: true, path: true, source: true, ...visitMetadataFields, version: true, createdAt: true },
         }),
         downloads ? prisma.websiteEvent.groupBy({
             by: ['version'], where, _count: { _all: true }, _max: { createdAt: true },

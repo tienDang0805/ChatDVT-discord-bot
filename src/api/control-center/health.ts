@@ -1,4 +1,5 @@
 import { prisma } from '../../database/prisma';
+import { visitMetadataFields } from './traffic-quality';
 
 export async function checkStorage() {
     let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -10,7 +11,7 @@ export async function checkStorage() {
         }
         try {
             await Promise.all([
-                prisma.websiteEvent.findFirst({ select: { classified: true, network: true, campaign: true, referrerHost: true } }),
+                prisma.websiteEvent.findFirst({ select: { classified: true, ...visitMetadataFields, campaign: true, referrerHost: true } }),
                 prisma.websiteVisitorExclusion.findFirst({ select: { visitorId: true } }),
                 prisma.careerOutcome.findFirst({ select: { kind: true, date: true, source: true } }),
                 prisma.adminActivity.findFirst({ select: { id: true } }),

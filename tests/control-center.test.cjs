@@ -43,7 +43,10 @@ test('Admin session, canonical shell, website aggregation and CV delivery', asyn
   });
 
   assert.equal((await checkStorage()).analytics, 'unavailable');
-  for (const migration of ['20261127100000_control_center', '20261127170000_website_traffic_quality', '20261130100000_career_analytics']) {
+  for (const migration of [
+    '20261127100000_control_center', '20261127170000_website_traffic_quality',
+    '20261130100000_career_analytics', '20261130170000_website_visit_metadata',
+  ]) {
     const sql = fs.readFileSync(path.join(__dirname, '../prisma/migrations', migration, 'migration.sql'), 'utf8');
     for (const statement of sql.split(';').map(item => item.trim()).filter(Boolean)) await prisma.$executeRawUnsafe(statement);
   }
@@ -142,19 +145,23 @@ test('Admin session, canonical shell, website aggregation and CV delivery', asyn
   assert.equal((await report(query, true)).views, 0);
   const fresh = { ...statsCookie(first), Cookie: 'dvt_visitor=550e8400-e29b-41d4-a716-446655440099; dvt_visit=' + second };
   await post(traffic, event, { ...fresh, Cookie: excludedCookie + '; ' + fresh.Cookie });
-  await post(traffic, event, { ...fresh, 'X-DVT-Network': 'Untrusted' });
-  await post(traffic, event, { ...fresh, 'X-DVT-Edge-Key': 'fixture-edge-secret', 'X-DVT-Network': 'Fixture%20ISP' });
+  await post(traffic, event, { ...fresh, 'X-DVT-Network': 'Untrusted', 'X-DVT-City': 'Untrusted', 'X-DVT-Country': 'GB' });
+  await post(traffic, event, { ...fresh, 'X-DVT-Edge-Key': 'fixture-edge-secret', 'X-DVT-Network': 'Fixture%20ISP', 'X-DVT-City': 'Bad%ZZ', 'X-DVT-Country': 'XX' });
   const final = await report(query, false);
   assert.equal(final.views, 2);
   assert.deepEqual(final.networks, [{ label: 'Fixture ISP', count: 1 }]);
   assert.ok(final.recent.some(item => item.network === null));
+  assert.ok(final.recent.every(item => item.locationCity === null && item.locationCountry === null));
 
   const careerPath = '/api/admin/v1/website/career';
   const careerUrl = careerPath + '?' + new URLSearchParams(query);
   const tagged = {
     ...fresh, Cookie: fresh.Cookie.replace(second, first) + '; dvt_source=linkedin; dvt_referrer=www.google.com; dvt_campaign=recruiting',
+    'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.6 Safari/605.1.15',
+    'X-DVT-Edge-Key': 'fixture-edge-secret', 'X-DVT-Network': 'Fixture%20ISP',
+    'X-DVT-City': encodeURIComponent('Hồ Chí Minh'), 'X-DVT-Region': 'Ho%20Chi%20Minh', 'X-DVT-Country': 'VN',
   };
-  await post(traffic, { kind: 'page_view', path: '/blog' }, tagged);
+  assert.equal((await post(traffic, { kind: 'page_view', path: '/blog', ipadDesktopMode: true }, tagged)).status, 204);
   await post(traffic, { kind: 'page_view', path: '/en/me' }, tagged);
   for (let attempt = 0; attempt < 2; attempt++) {
     await post(traffic, { kind: 'contact_click', path: '/en/me' }, tagged);
@@ -177,6 +184,10 @@ test('Admin session, canonical shell, website aggregation and CV delivery', asyn
   ]);
   const [journey] = career.journeys;
   assert.deepEqual([journey.entry, journey.portfolio, journey.campaign, journey.referrerHost], ['/blog', '/en/me', 'recruiting', 'www.google.com']);
+  assert.deepEqual(
+    [journey.locationCity, journey.locationRegion, journey.locationCountry, journey.network, journey.deviceType, journey.operatingSystem, journey.browser],
+    ['Hồ Chí Minh', 'Ho Chi Minh', 'VN', 'Fixture ISP', 'Tablet', 'iPadOS', 'Safari'],
+  );
   assert.ok(!JSON.stringify(career).includes(visitor));
   assert.deepEqual(career.outcomeCounts, { recruiter_contact: 1 });
   assert.deepEqual(career.outcomes, [manual]);

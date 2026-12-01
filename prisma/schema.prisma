@@ -371,6 +371,12 @@ model WebsiteEvent {
   sessionId String
   version   String?
   network   String?
+  locationCity String?
+  locationRegion String?
+  locationCountry String?
+  deviceType String?
+  operatingSystem String?
+  browser String?
   classified Boolean @default(false)
   createdAt DateTime @default(now())
 

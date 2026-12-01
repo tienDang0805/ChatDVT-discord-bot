@@ -46,7 +46,8 @@ function prepareSession(entry?: { tag: string | null; referrer: string }) {
 export function trackWebsite(kind: EventKind, path: string, entry?: Parameters<typeof prepareSession>[0]) {
   if (!pathPattern.test(path) || navigator.doNotTrack === '1' || navigator.webdriver || !globalThis.crypto?.randomUUID) return;
   prepareSession(entry);
-  const body = JSON.stringify({ kind, path });
+  const ipadDesktopMode = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  const body = JSON.stringify({ kind, path, ipadDesktopMode: ipadDesktopMode || undefined });
   if (!navigator.sendBeacon?.('/api/website/events', new Blob([body], { type: 'application/json' }))) {
     void fetch('/api/website/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
   }

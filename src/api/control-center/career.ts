@@ -22,7 +22,9 @@ const filters = z.object({
 type Counts = { source: string; visits: bigint; downloads: bigint; contacts: bigint };
 type Journey = {
     id: number; entry: string; source: string; campaign: string | null; referrerHost: string | null;
-    network: string | null; startedAt: bigint; portfolio: string; downloaded: number; contacted: number;
+    network: string | null; locationCity: string | null; locationRegion: string | null; locationCountry: string | null;
+    deviceType: string | null; operatingSystem: string | null; browser: string | null;
+    startedAt: bigint; portfolio: string; downloaded: number; contacted: number;
 };
 
 async function careerReport(query: unknown) {
@@ -34,7 +36,8 @@ async function careerReport(query: unknown) {
     const sourceFilter = parsed.data.source ? Prisma.sql`WHERE source = ${parsed.data.source}` : Prisma.empty;
     const sessions = Prisma.sql`
         WITH events AS (
-            SELECT id, "visitorId", "sessionId", "createdAt", kind, path, source, network, campaign, "referrerHost"
+            SELECT id, "visitorId", "sessionId", "createdAt", kind, path, source, network, campaign, "referrerHost",
+                "locationCity", "locationRegion", "locationCountry", "deviceType", "operatingSystem", browser
             FROM "WebsiteEvent" e
             WHERE "classified" = true AND "createdAt" >= ${dates.startMs} AND "createdAt" < ${dates.endMs}
               AND kind IN ('page_view', 'cv_download', 'contact_click')
@@ -51,6 +54,7 @@ async function careerReport(query: unknown) {
             FROM events WHERE kind = 'page_view'
         ), journeys AS (
             SELECT l.id, l.path entry, p.path portfolio, l."createdAt" startedAt, l.network, l.campaign,
+                l."locationCity", l."locationRegion", l."locationCountry", l."deviceType", l."operatingSystem", l.browser,
                 COALESCE(l."referrerHost", CASE WHEN l.campaign IS NULL AND l.source <> 'direct' THEN l.source END) AS "referrerHost",
                 CASE
                     WHEN l.campaign = 'recruiting' THEN l.source

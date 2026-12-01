@@ -77,6 +77,8 @@ const vi: Record<string, string> = {
   'Contact click': 'Bấm liên hệ', 'GitHub click': 'Mở GitHub', 'External link click': 'Mở liên kết ngoài',
   'Event': 'Hoạt động', 'Page': 'Trang', 'Source': 'Nguồn', 'Time': 'Thời gian', 'Network': 'Nhà mạng',
   'Direct': 'Trực tiếp', 'Unknown network': 'Chưa xác định nhà mạng', 'Traffic sources': 'Nguồn truy cập',
+  'Approximate location': 'Vị trí ước lượng',
+  'Device': 'Thiết bị', 'Desktop': 'Máy tính', 'Mobile': 'Điện thoại', 'Tablet': 'Máy tính bảng',
   'Network providers': 'Nhà mạng truy cập', 'Network data is unavailable for these visits.': 'Chưa nhận được dữ liệu nhà mạng cho các lượt này.',
   'The network reflects the visible connection, which can be a VPN or relay.': 'Nhà mạng phản ánh kết nối nhìn thấy được, có thể là VPN hoặc dịch vụ chuyển tiếp.',
   'Service health': 'Tình trạng dịch vụ', 'View infrastructure checks': 'Xem kiểm tra hạ tầng',

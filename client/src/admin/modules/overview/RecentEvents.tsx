@@ -5,6 +5,7 @@ import { displayTime } from '../../shared/data';
 import { useAdminCopy } from '../../shared/copy';
 import { Dialog, Empty } from '../../shared/ui';
 import { eventLabels } from '../website/EventTable';
+import { VisitDetails } from '../website/VisitDetails';
 
 export function RecentEvents({ events }: { events: WebsiteEvent[] }) {
   const [kind, setKind] = useState('');
@@ -40,8 +41,9 @@ export function RecentEvents({ events }: { events: WebsiteEvent[] }) {
         {[
           [t('Event'), t(eventLabels[selected.kind] || selected.kind)], [t('Page'), selected.path],
           [t('Source'), selected.source === 'direct' ? t('Direct') : selected.source],
-          [t('Network'), selected.network || t('Unknown network')], [t('Time'), displayTime(selected.createdAt, locale)],
+          [t('Time'), displayTime(selected.createdAt, locale)],
         ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+        <VisitDetails visit={selected} />
       </dl>
       <p className="cc-panel-note">{t('The network reflects the visible connection, which can be a VPN or relay.')}</p>
     </Dialog>}
