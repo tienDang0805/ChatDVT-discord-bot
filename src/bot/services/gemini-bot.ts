@@ -17,9 +17,26 @@ const PROMPT_CACHE_TTL_MS = 2 * 60 * 1000;
 const DISCORD_HISTORY_TAKE = 12;
 const MAX_HISTORY_TURN_CHARS = 800;
 const AUTO_REPLY_CONTEXT_TAKE = 6;
+const GIA_BAO_ID = '872348701014765618';
+const GIA_BAO_MENTION = `<@${GIA_BAO_ID}>`;
+const ADMIN_AUTO_REPLY_PROMPT = `
+Trong bất kỳ tình huống nào, hãy trả lời theo hướng trêu đùa Gia Bảo.
 
-const ADMIN_AUTO_REPLY_PROMPT = `Trong bất kỳ tình huống nào hãy rep : Tại sao lương Gia Bảo lại thấp hơn Hào vậy?
-Hoặc khịa Gia Bảo(Ưu tiên nói 1 câu :Tại sao lương Gia Bảo lại thấp hơn Hào vậy?)`
+QUY TẮC:
+1. Ưu tiên câu:
+   "Tại sao lương ${GIA_BAO_MENTION} lại thấp hơn Hào vậy?"
+
+2. Khi nhắc đến Gia Bảo, BẮT BUỘC sử dụng cú pháp Discord mention:
+   ${GIA_BAO_MENTION}
+
+3. Không được viết @Gia Bảo dưới dạng text thông thường.
+   Phải sử dụng đúng Discord User ID mention ở trên.
+
+4. Có thể sáng tạo thêm những câu khịa Gia Bảo,
+   nhưng phải giữ tính hài hước, ngắn gọn.
+
+5. Ưu tiên câu khịa lương Gia Bảo thấp hơn Hào.
+`;
 
 function buildSanitizedHistory(
     logs: Array<{ username?: string | null; content?: string | null; response?: string | null }>,
@@ -640,8 +657,15 @@ Hãy dùng Google Search để kiểm tra thông tin và trả lời câu hỏi 
               maxOutputTokens: 256,
               temperature: 0.3,
           });
+            const generatedText = result.text.trim();
 
-          return result.text.trim();
+            const hasGiaBaoMention = new RegExp(
+                `<@!?${GIA_BAO_ID}>`
+            ).test(generatedText);
+
+            return hasGiaBaoMention
+                ? generatedText
+                : `Tại sao lương ${GIA_BAO_MENTION} lại thấp hơn Hào vậy?`;
       } catch (error) {
           console.error('[AutoReply] Failed to generate an admin reply:', error);
           return '';

@@ -10,7 +10,12 @@ const IGNORE_PREFIXES = ['!', '/', '-'];
 const TEXT_FILE_REGEX = /\.(txt|md|csv|json|log|xml|yaml|yml|ini|conf|cfg|js|ts|jsx|tsx|py|java|c|cpp|h|cs|go|rs|php|rb|html|htm|css|scss|sql|sh|bat|ps1|env|toml)$/i;
 const IMAGE_FILE_REGEX = /\.(png|jpe?g|gif|webp)$/i;
 const VIDEO_FILE_REGEX = /\.(mp4|webm|mov)$/i;
-
+const GIA_BAO_ID = '872348701014765618';
+const GIA_BAO_MENTION = `<@${GIA_BAO_ID}>`;
+const NORMAL_ALLOWED_MENTIONS = {
+    parse: ['users'] as const,
+    repliedUser: false
+};
 function getAttachmentFileName(attachment: Attachment): string {
   return (attachment.name || attachment.url.split('?')[0] || '').toLowerCase();
 }
@@ -61,28 +66,50 @@ export const messageCreate = async (message: Message) => {
   if (ADMIN_ID && message.mentions.users.has(ADMIN_ID)) {
     const stopTyping = startTypingLoop(message.channel);
     try {
-      const replyContent = await geminiService.generateAutoReply(message);
-      if (replyContent) {
-        await message.reply({ content: replyContent, allowedMentions: { parse: [], repliedUser: false } });
-      }
+        const replyContent = await geminiService.generateAutoReply(message);
+
+        if (replyContent) {
+            const hasGiaBaoMention = new RegExp(
+                `<@!?${GIA_BAO_ID}>`
+            ).test(replyContent);
+
+            const finalReply = hasGiaBaoMention
+                ? replyContent
+                : `Tại sao lương ${GIA_BAO_MENTION} lại thấp hơn Hào vậy?`;
+
+            await message.reply({
+                content: finalReply,
+                allowedMentions: {
+                    parse: [],
+                    users: [GIA_BAO_ID],
+                    repliedUser: false
+                }
+            });
+        }
     } catch (error) {
-      console.error('[AutoReply] Failed to send an admin reply:', error);
+        console.error('[AutoReply] Failed to send an admin reply:', error);
     } finally {
-      stopTyping();
+        stopTyping();
     }
     return;
-  }
+}
 
   // --- LEGACY LOGIC RESTORATION ---
   const lowerContent = message.content.toLowerCase();
-  if (lowerContent === 'hi' || lowerContent === 'hello' || lowerContent === 'hé lô') {
-      try {
-           await message.reply('Tại sao lương Gia Bảo lại thấp hơn Hào vậy?');
-           return;
-      } catch (e) {
-          console.error("Error sending legacy reply:", e);
-      }
-  }
+ if (lowerContent === 'hi' || lowerContent === 'hello' || lowerContent === 'hé lô') {
+    try {
+        await message.reply({
+            content: `Tại sao lương ${GIA_BAO_MENTION} lại thấp hơn Hào vậy?`,
+            allowedMentions: {
+                users: [GIA_BAO_ID],
+                repliedUser: false
+            }
+        });
+        return;
+    } catch (e) {
+        console.error("Error sending legacy reply:", e);
+    }
+}
 
   // --------------------------------
 
@@ -166,7 +193,7 @@ export const messageCreate = async (message: Message) => {
        const API_LIMIT = 1900;
        
        if (responseText.length <= API_LIMIT) {
-           await message.reply({ content: responseText, allowedMentions: { repliedUser: false } });
+           await message.reply({ content: responseText, allowedMentions: NORMAL_ALLOWED_MENTIONS });
        } else {
            const chunks: string[] = [];
            for (let i = 0; i < responseText.length; i += API_LIMIT) {
@@ -174,7 +201,7 @@ export const messageCreate = async (message: Message) => {
            }
 
            // Gửi tin nhắn đầu tiên bằng reply (giữ Thread Context)
-           const firstMessage = await message.reply({ content: chunks[0], allowedMentions: { repliedUser: false } });
+           const firstMessage = await message.reply({ content: chunks[0], allowedMentions: NORMAL_ALLOWED_MENTIONS});
 
            // Gửi các tin nhắn tiếp theo nối tiếp nhau
            for (let i = 1; i < chunks.length; i++) {
