@@ -77,7 +77,7 @@ export const messageCreate = async (message: Message) => {
   const lowerContent = message.content.toLowerCase();
   if (lowerContent === 'hi' || lowerContent === 'hello' || lowerContent === 'hé lô') {
       try {
-           await message.reply('hi cái lồn má mày');
+           await message.reply('Tại sao lương Gia Bảo lại thấp hơn Hào vậy?');
            return;
       } catch (e) {
           console.error("Error sending legacy reply:", e);
