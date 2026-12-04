@@ -4,6 +4,7 @@ import { prisma } from '../../database/prisma';
 import { bot } from '../../bot/client';
 import { geminiBotService } from '../../bot/services/gemini-bot';
 import { createChatDvtAdminRoutes } from '../routes/chatdvt-admin';
+import { discordQuizAdminRoutes } from '../routes/discord-quiz-admin';
 import { requireAdminSession } from './session';
 import { report } from './website';
 import { deviceExcluded, setDeviceExcluded } from './traffic-quality';
@@ -14,6 +15,7 @@ import { handle } from './http';
 export const controlCenterRoutes = Router();
 controlCenterRoutes.use(requireAdminSession);
 controlCenterRoutes.use('/chatdvt', createChatDvtAdminRoutes(bot, (guild, feature) => geminiBotService.previewSystemPrompt(guild, feature)));
+controlCenterRoutes.use('/chatdvt', discordQuizAdminRoutes);
 
 for (const route of ['analytics', 'cv'] as const) {
     controlCenterRoutes.get(`/website/${route}`, handle(async (req, res) => {

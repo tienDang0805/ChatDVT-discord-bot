@@ -213,7 +213,7 @@ export async function handleInteraction(interaction: Interaction) {
                const answerIdx = parseInt(customId.split('_')[2]);
                if (!interaction.guildId) return;
                
-               const result = await quizService.submitAnswer(interaction.guildId, interaction.user.id, answerIdx, interaction.user.username);
+               const result = await quizService.submitAnswer(interaction.guildId, interaction.user, interaction.message.id, answerIdx);
                await interaction.editReply(result.message);
                return;
           }
@@ -295,16 +295,14 @@ export async function handleInteraction(interaction: Interaction) {
                   return;
               }
                
-              const res = await quizService.startQuiz(
-                  guildId, 
-                  interaction.channel, 
-                  interaction.user.id, 
-                  numQuestions, 
-                  topic, 
-                  timeLimit, 
-                  difficulty, 
-                  tone
-              );
+              const channel = interaction.channel;
+              if (!channel?.isSendable()) {
+                  await interaction.editReply('❌ Không thể gửi câu hỏi trong kênh này.');
+                  return;
+              }
+              const res = await quizService.startQuiz(guildId, channel, interaction.user, {
+                  numQuestions, topic, timeLimitSecs: timeLimit, difficulty, tone,
+              });
               
               await interaction.editReply(res.message);
           }

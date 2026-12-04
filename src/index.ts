@@ -12,10 +12,11 @@ if (!g.fetch) {
 import { bot } from './bot/client';
 import { startApiServer } from './api/server';
 import './config/constants'; // Load env/constants
-import { prisma } from './database/prisma'; // Initialize Prisma
+import { interruptDiscordQuizRuns } from './bot/services/quiz-history';
 
 async function main() {
   try {
+    await interruptDiscordQuizRuns().catch(error => console.error('[Discord Quiz history] Startup recovery failed:', error));
     // 1. Start API Server (Dashboard)
     startApiServer();
 

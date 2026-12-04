@@ -24,6 +24,7 @@ test('ChatDVT owner reads scoped usage, Discord members, and prompt previews', a
     `CREATE TABLE UserIdentity (id INTEGER PRIMARY KEY, userId TEXT UNIQUE, nickname TEXT, signature TEXT, money REAL, lastDaily DATETIME, lastRankReward DATETIME, updatedAt DATETIME)`,
     `CREATE TABLE GuildConfig (id INTEGER PRIMARY KEY, guildId TEXT UNIQUE, activeModules TEXT, systemPrompts TEXT, geminiApiKey TEXT, updatedAt DATETIME)`,
     `CREATE TABLE DiscordMemberActivity (id INTEGER PRIMARY KEY, guildId TEXT, userId TEXT)`,
+    `CREATE TABLE DiscordQuizRun (id TEXT PRIMARY KEY, guildId TEXT)`,
   ]) await prisma.$executeRawUnsafe(sql);
 
   const guildId = '123456789012345678';

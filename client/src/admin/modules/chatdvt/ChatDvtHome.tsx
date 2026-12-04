@@ -1,4 +1,4 @@
-import { ArrowRight, BarChart3, Bell, MessagesSquare, Server, Settings, Terminal, Users } from 'lucide-react';
+import { ArrowRight, BarChart3, Bell, HelpCircle, MessagesSquare, Server, Settings, Terminal, Users } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAdminCopy } from '../../shared/copy';
 import { displayNumber, useAdminData } from '../../shared/data';
@@ -14,6 +14,7 @@ type Usage = {
 
 const usageTypes: Record<string, string> = { chat: 'Text chat', image: 'Image analysis', video: 'Video analysis', voice: 'Voice', search: 'Web search' };
 const tools = [
+  { path: 'quiz', label: 'Discord Quiz history', icon: HelpCircle },
   { path: 'members', label: 'Member personas', icon: Users },
   { path: 'prompts/discord', label: 'Discord system prompts', icon: Terminal },
   { path: 'conversations', label: 'Conversations', icon: MessagesSquare },

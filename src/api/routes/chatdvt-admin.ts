@@ -150,13 +150,14 @@ export function createChatDvtAdminRoutes(
     }));
 
     router.get('/servers', handle(async (_req, res) => {
-        const [logged, configured] = await Promise.all([
+        const [logged, configured, quizServers] = await Promise.all([
             prisma.chatLog.groupBy({ by: ['guildId'], _count: { _all: true }, _max: { createdAt: true } }),
             prisma.guildConfig.findMany({ select: { guildId: true } }),
+            prisma.discordQuizRun.groupBy({ by: ['guildId'] }),
         ]);
         const ready = bot.isReady();
         const counts = new Map(logged.map(item => [item.guildId, item]));
-        const ids = new Set([...bot.guilds.cache.keys(), ...logged.map(item => item.guildId), ...configured.map(item => item.guildId)]);
+        const ids = new Set([...bot.guilds.cache.keys(), ...[...logged, ...configured, ...quizServers].map(item => item.guildId)]);
         const servers = [...ids].filter(id => snowflake.safeParse(id).success).map(id => {
             const guild = bot.guilds.cache.get(id);
             const stat = counts.get(id);

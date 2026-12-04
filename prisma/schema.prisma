@@ -297,6 +297,51 @@ model FbQuizSession {
   @@index([updatedAt])
 }
 
+model DiscordQuizRun {
+  id            String                @id // Discord message ID of the first question
+  guildId       String
+  channelId     String
+  channelName   String?
+  creatorId     String
+  creatorName   String
+  topic         String
+  difficulty    String
+  tone          String
+  timeLimitSecs Int
+  status        String                @default("active")
+  startedAt     DateTime              @default(now())
+  endedAt       DateTime?
+  questions     DiscordQuizQuestion[]
+
+  @@index([guildId, startedAt])
+  @@index([status])
+}
+
+model DiscordQuizQuestion {
+  id                 String              @id // Discord message ID
+  runId              String
+  position           Int
+  question           String
+  options            String              // JSON array
+  correctAnswerIndex Int
+  revealedAt         DateTime?
+  run                DiscordQuizRun      @relation(fields: [runId], references: [id], onDelete: Cascade)
+  answers            DiscordQuizAnswer[]
+
+  @@unique([runId, position])
+}
+
+model DiscordQuizAnswer {
+  questionId String
+  userId     String
+  username   String
+  choice     Int
+  elapsedMs  Int
+  question   DiscordQuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@id([questionId, userId])
+}
+
 model DiscordMemberActivity {
   id                     Int       @id @default(autoincrement())
   guildId                String

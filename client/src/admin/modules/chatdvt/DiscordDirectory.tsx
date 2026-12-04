@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, BarChart3, ChevronDown, ChevronLeft, ChevronRight, MessageSquare, Search, Settings, Terminal, User, Users } from 'lucide-react';
+import { ArrowRight, BarChart3, ChevronDown, ChevronLeft, ChevronRight, HelpCircle, MessageSquare, Search, Settings, Terminal, User, Users } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAdminCopy } from '../../shared/copy';
 import { displayNumber, displayTime, useAdminData } from '../../shared/data';
@@ -8,6 +8,7 @@ import { ChatDvtBack, chatDvtApi, ServerAvatar, serverLink, ServerPicker, Server
 import './chatdvt.css';
 
 const serverActions = [
+  { path: '/quiz', label: 'Discord Quiz history', icon: HelpCircle },
   { path: '/members', label: 'Member personas', icon: Users },
   { path: '/prompts/discord', label: 'Discord system prompts', icon: Terminal },
   { path: '/conversations', label: 'Conversations', icon: MessageSquare },

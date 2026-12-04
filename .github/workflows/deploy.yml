@@ -24,7 +24,7 @@ jobs:
           npm run build # Builds backend, browser assets, and the public HTML renderer
           npm run test:cache
           npm run test:seo
-          node --test tests/control-center.test.cjs tests/chatdvt-admin.test.cjs
+          node --test tests/control-center.test.cjs tests/chatdvt-admin.test.cjs tests/discord-quiz.test.cjs
 
       # --- REMOVE NODE_MODULES (To save transfer time) ---
       # We will install PROD dependencies on server

@@ -12,7 +12,7 @@
 | --- | --- |
 | Overview | Operational ledger with service health first, separate website and Admin histories, and a compact seven-day traffic strip |
 | Website | Analytics, CV manager and blog management |
-| ChatDVT | Usage over 7 or 30 days, Discord servers and member personas, Discord system prompt previews, Discord and Facebook conversations, web and Facebook prompt editing, bot persona and Gemini configuration, Riki notifications |
+| ChatDVT | Usage over 7 or 30 days, Discord servers and member personas, Discord Quiz history and per-question results, Discord system prompt previews, Discord and Facebook conversations, web and Facebook prompt editing, bot persona and Gemini configuration, Riki notifications |
 | System | Activity logs, preferences and iPhone installation, infrastructure health |
 
 The current ChatDVT workspace restores read access to member personas and Discord system prompts. The `/admin/identity`, `/admin/users`, `/admin/control`, and `/admin/prompts` links redirect to their current modules. Pet Hub, Couple System, and the public quiz remain outside the Admin route tree.
@@ -32,6 +32,23 @@ flowchart LR
 - Usage counts stored exchanges and uses calendar days in Vietnam time. A Discord server filter limits the report to that server. The all-channel view also counts Facebook exchanges.
 - The directory uses live Discord membership when available and saved member activity as a fallback. Persona details show the ChatDVT nickname and bio stored for each Discord user.
 - The Discord prompt view shows the saved override and the effective prompt assembled by the bot compiler for a sample user.
+
+### Discord Quiz history
+
+```mermaid
+flowchart LR
+    Discord["Discord · /quiz setup and answer buttons"] --> Engine["Quiz service"]
+    Engine -->|"First question delivered"| Run["SQLite · run and published questions"]
+    Engine -->|"Accepted response"| Answer["SQLite · one answer per user and question"]
+    Engine -->|"Answer announced"| Run
+    Run --> API["Owner-only Quiz reports by server"]
+    Answer --> API
+    API --> UI["Admin · server → Quiz → session → question"]
+```
+
+- A run counts as started after Discord accepts the first question. Reports use Vietnam calendar days and count distinct users who submitted at least one accepted answer. Badges distinguish active, completed, cancelled and interrupted runs. Bot startup marks runs left active by the prior process as interrupted.
+- The detail view shows only questions published by the bot. The server withholds the correct answer, option counts and scores for a question until its answer announcement is recorded. Rankings show up to 100 players based on revealed questions.
+- Recording starts once the additive Prisma schema is applied and the updated bot runs. The previous Discord Quiz service kept sessions in memory. Deployment applies the schema through its existing `prisma db push` step.
 
 ## Source inventory
 

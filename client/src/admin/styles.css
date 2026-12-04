@@ -319,7 +319,8 @@ textarea.cc-field { resize: vertical; line-height: 1.55; }
   .cc-chart { height: 195px; }
   .cc-chart-empty { min-height: 125px; }
   .cc-table, .cc-table :is(tbody, tr) { display: block; }
-  .cc-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cc-table { position: relative; }
+  .cc-table thead { position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .cc-table tbody tr { display: grid; padding: 9px 12px; }
   .cc-table tbody tr:first-child { border-top: 0; }
   .cc-table td { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 7px; padding: 4px 2px; }
