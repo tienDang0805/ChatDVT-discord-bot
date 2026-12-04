@@ -12,10 +12,26 @@
 | --- | --- |
 | Overview | Operational ledger with service health first, separate website and Admin histories, and a compact seven-day traffic strip |
 | Website | Analytics, CV manager and blog management |
-| ChatDVT | Riki notifications, Discord and Facebook conversations, web and Facebook Prompt Studio, bot persona and Gemini configuration |
+| ChatDVT | Usage over 7 or 30 days, Discord servers and member personas, Discord system prompt previews, Discord and Facebook conversations, web and Facebook prompt editing, bot persona and Gemini configuration, Riki notifications |
 | System | Activity logs, preferences and iPhone installation, infrastructure health |
 
-The registered routes exclude User Management, Pet Hub and all pet tools, Couple System, and the public quiz. Older links to retained modules redirect to their new destinations.
+The current ChatDVT workspace restores read access to member personas and Discord system prompts. The `/admin/identity`, `/admin/users`, `/admin/control`, and `/admin/prompts` links redirect to their current modules. Pet Hub, Couple System, and the public quiz remain outside the Admin route tree.
+
+### ChatDVT data flow
+
+```mermaid
+flowchart LR
+    UI["ChatDVT in /admin"] --> API["Owner session · /api/admin/v1/chatdvt"]
+    API --> Logs["SQLite · Discord and Facebook logs"]
+    API --> Members["Discord gateway and live member directory"]
+    API --> Saved["SQLite · saved activity, identities and guild configuration"]
+    API --> Preview["ChatDVT prompt compiler · sample user"]
+    Preview --> Saved
+```
+
+- Usage counts stored exchanges and uses calendar days in Vietnam time. A Discord server filter limits the report to that server. The all-channel view also counts Facebook exchanges.
+- The directory uses live Discord membership when available and saved member activity as a fallback. Persona details show the ChatDVT nickname and bio stored for each Discord user.
+- The Discord prompt view shows the saved override and the effective prompt assembled by the bot compiler for a sample user.
 
 ## Source inventory
 

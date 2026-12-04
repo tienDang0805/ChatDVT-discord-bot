@@ -1,7 +1,7 @@
 import { lazy, type ComponentType } from 'react';
 import {
   Activity, Bell, Bot, Briefcase, FileDown, Globe2, LayoutGrid, LineChart, MessageSquare,
-  Newspaper, Server, Settings, Sliders, Terminal, type LucideIcon,
+  Newspaper, Server, Settings, Sliders, Terminal, Users, type LucideIcon,
 } from 'lucide-react';
 
 type WorkspaceId = 'overview' | 'website' | 'chatdvt' | 'system';
@@ -19,6 +19,10 @@ const Career = lazy(() => import('../modules/website/Career').then(page => ({ de
 const CvManager = lazy(() => import('../modules/website/WebsiteReports').then(page => ({ default: page.CvManager })));
 const BlogManager = lazy(() => import('../../features/admin/blog/pages/BlogManager'));
 const Notifications = lazy(() => import('../../features/admin/notifications/pages/Notifications').then(page => ({ default: page.Notifications })));
+const ChatDvtHome = lazy(() => import('../modules/chatdvt/ChatDvtHome').then(page => ({ default: page.ChatDvtHome })));
+const DiscordServers = lazy(() => import('../modules/chatdvt/DiscordDirectory').then(page => ({ default: page.DiscordServers })));
+const DiscordMembers = lazy(() => import('../modules/chatdvt/DiscordDirectory').then(page => ({ default: page.DiscordMembers })));
+const DiscordPrompts = lazy(() => import('../modules/chatdvt/DiscordPrompts').then(page => ({ default: page.DiscordPrompts })));
 const Conversations = lazy(() => import('../modules/chatdvt/ChatDvt').then(page => ({ default: page.Conversations })));
 const BotConfiguration = lazy(() => import('../modules/chatdvt/ChatDvt').then(page => ({ default: page.BotConfiguration })));
 const WebPrompt = lazy(() => import('../../features/admin/web-chat-prompt/pages/WebChatPrompt'));
@@ -47,11 +51,15 @@ export const registry: AdminModule[] = [
   { ...defaults, id: 'analytics', label: 'Analytics', route: '/admin/website/analytics', workspace: 'website', icon: LineChart, component: Analytics },
   { ...defaults, id: 'cv', label: 'CV manager', route: '/admin/website/cv', workspace: 'website', icon: FileDown, component: CvManager },
   { ...defaults, id: 'blog', label: 'Blog management', route: '/admin/website/blog', workspace: 'website', icon: Newspaper, component: BlogManager, retained: true },
-  { ...defaults, id: 'notifications', label: 'Notifications', route: '/admin/chatdvt/notifications', workspace: 'chatdvt', icon: Bell, component: Notifications, retained: true },
+  { ...defaults, id: 'chatdvt-home', label: 'ChatDVT', route: '/admin/chatdvt', workspace: 'chatdvt', icon: MessageSquare, component: ChatDvtHome, navigation: false },
+  { ...defaults, id: 'discord-servers', label: 'Discord servers', route: '/admin/chatdvt/servers', workspace: 'chatdvt', icon: Server, component: DiscordServers },
+  { ...defaults, id: 'discord-members', label: 'Member personas', route: '/admin/chatdvt/members', workspace: 'chatdvt', icon: Users, component: DiscordMembers },
   { ...defaults, id: 'conversations', label: 'Conversations', route: '/admin/chatdvt/conversations', workspace: 'chatdvt', icon: MessageSquare, component: Conversations },
   { ...defaults, id: 'prompts', label: 'Prompt studio', route: '/admin/chatdvt/prompts', workspace: 'chatdvt', icon: Terminal, component: WebPrompt, retained: true },
   { ...defaults, id: 'facebook', label: 'Facebook chat prompt', route: '/admin/chatdvt/prompts/facebook', workspace: 'chatdvt', icon: Terminal, component: FacebookPrompt, navigation: false, retained: true },
+  { ...defaults, id: 'discord-prompts', label: 'Discord system prompts', route: '/admin/chatdvt/prompts/discord', workspace: 'chatdvt', icon: Terminal, component: DiscordPrompts, navigation: false },
   { ...defaults, id: 'configuration', label: 'Bot configuration', route: '/admin/chatdvt/configuration', workspace: 'chatdvt', icon: Bot, component: BotConfiguration },
+  { ...defaults, id: 'notifications', label: 'Notifications', route: '/admin/chatdvt/notifications', workspace: 'chatdvt', icon: Bell, component: Notifications, retained: true },
   { ...defaults, id: 'activity', label: 'Activity logs', route: '/admin/system/activity', workspace: 'system', icon: Activity, component: ActivityLogs },
   { ...defaults, id: 'settings', label: 'Settings', route: '/admin/system/settings', workspace: 'system', icon: Settings, component: SystemSettings },
   { ...defaults, id: 'infrastructure', label: 'Infrastructure', route: '/admin/system/infrastructure', workspace: 'system', icon: Sliders, component: Infrastructure },

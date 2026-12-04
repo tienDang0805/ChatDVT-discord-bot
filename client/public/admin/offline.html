@@ -3,14 +3,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#15223c">
 <title>Offline · DVT Control Center</title>
 <style>
-  body { margin: 0; min-height: 100svh; display: grid; place-content: center; padding: 24px; box-sizing: border-box; background: #f7f9f6; color: #0e2421; font: 16px/1.55 system-ui; }
+  body { margin: 0; min-height: 100svh; display: grid; place-content: center; padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); box-sizing: border-box; background: #f3f6fa; color: #17243a; font: 16px/1.55 system-ui; }
   main { max-width: 340px; }
   h1 { margin: 10px 0; letter-spacing: -.03em; }
   p { margin: 0 0 20px; }
-  a { display: inline-flex; min-height: 44px; align-items: center; padding: 0 16px; border-radius: 7px; color: #fff; background: #15584e; }
-  @media (prefers-color-scheme: dark) { body { background: #101d1b; color: #e7f3ef; } }
+  a { display: inline-flex; min-height: 44px; align-items: center; padding: 0 16px; border-radius: 9px; color: #fff; background: #254ca3; touch-action: manipulation; }
+  a:active { filter: brightness(.9); }
+  .dark body { background: #101827; color: #e8effa; }
+  .dark a { background: #a9c3ff; color: #14264a; }
 </style>
 <main>
   <span>DVT Control Center</span>
@@ -20,6 +23,9 @@
 </main>
 <script>
   try {
+    const theme = localStorage.getItem('dvt-admin-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    if (theme === 'dark') document.querySelector('meta[name="theme-color"]').content = '#10192b';
     if (localStorage.getItem('dvt-admin-language') !== 'en') {
       document.documentElement.lang = 'vi';
       document.title = 'Mất kết nối · DVT Control Center';

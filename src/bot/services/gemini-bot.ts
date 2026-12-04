@@ -108,6 +108,14 @@ class GeminiBotService {
               }),
     ]);
 
+    return this.formatSystemPrompt(baseCompiledPrompt, userId, nickname, signature);
+  }
+
+  public async previewSystemPrompt(guildId: string, feature: string): Promise<string> {
+    return this.formatSystemPrompt(await this.compileBaseGuildPrompt(guildId, feature, false), 'preview_user');
+  }
+
+  private formatSystemPrompt(baseCompiledPrompt: string, userId: string, nickname?: string | null, signature?: string | null): string {
     let userContext = `\n\n# THÔNG TIN NGƯỜI DÙNG\nUser ID: ${userId}`;
     if (nickname) userContext += `\nBiệt danh: ${nickname} (Hãy gọi họ bằng tên này)`;
     if (signature) userContext += `\nBio: ${signature}`;
@@ -116,7 +124,7 @@ class GeminiBotService {
     return `${baseCompiledPrompt}\n${userContext}\n${coreRules}`;
   }
 
-  private async compileBaseGuildPrompt(guildId: string, feature: string): Promise<string> {
+  private async compileBaseGuildPrompt(guildId: string, feature: string, persistDefaults = true): Promise<string> {
     let finalPromptData: any = null;
     let personaData: any = null;
 
@@ -151,8 +159,8 @@ class GeminiBotService {
 
     // 2. Fallback to Global Bot Config
     if (!finalPromptData) {
-        let globalConfig = globalBotConfig;
-        if (!globalConfig) {
+        let systemPrompts = globalBotConfig?.systemPrompts;
+        if (systemPrompts === undefined) {
              const defaults = {
                 global: process.env.SYSTEM_PROMPT || DEFAULT_SYSTEM_PROMPT,
                 quiz: "You are a quiz master.",
@@ -162,16 +170,13 @@ class GeminiBotService {
                 videoAnalysis: "Analyze this video.",
                 imageAnalysis: "Analyze this image."
              };
-             globalConfig = await prisma.botConfig.create({
-                data: {
-                    key: 'global',
-                    systemPrompts: JSON.stringify(defaults),
-                    features: '{}'
-                }
-            });
+             systemPrompts = JSON.stringify(defaults);
+             if (persistDefaults) {
+                 await prisma.botConfig.create({ data: { key: 'global', systemPrompts, features: '{}' } });
+             }
         }
         try {
-            const prompts = JSON.parse(globalConfig.systemPrompts) as any;
+            const prompts = JSON.parse(systemPrompts) as any;
             finalPromptData = prompts[feature] || prompts.global;
         } catch (e) {
             console.error("Error parsing global prompts", e);

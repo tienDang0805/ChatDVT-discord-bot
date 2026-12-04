@@ -4,7 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="theme-color" content="#0e1e1c" />
+    <meta name="theme-color" content="#15223c" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="DVT Admin" />
@@ -16,7 +17,9 @@
       try {
         const theme = localStorage.getItem('dvt-admin-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         document.documentElement.classList.toggle('dark', theme === 'dark');
-        document.querySelector('meta[name="theme-color"]').content = matchMedia('(max-width: 875px)').matches ? '#0e1e1c' : theme === 'dark' ? '#182825' : '#ffffff';
+        const mobile = matchMedia('(max-width: 875px)').matches;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark'
+          ? (mobile ? '#10192b' : '#182338') : (mobile ? '#15223c' : '#ffffff');
       } catch {}
     </script>
   </head>

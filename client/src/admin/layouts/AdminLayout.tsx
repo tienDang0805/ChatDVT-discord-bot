@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeftToLine, ArrowRightToLine, ArrowUpRight, ChevronRight, MoreHorizontal, LogOut, Moon, Search, Smartphone, Sun } from 'lucide-react';
+import { ArrowLeftToLine, ArrowRightToLine, ArrowUpRight, ChevronLeft, ChevronRight, MoreHorizontal, LogOut, Moon, Search, Smartphone, Sun } from 'lucide-react';
 import { useTheme } from '../../shared/contexts/ThemeContext';
 import { allowedModules, workspaces, type Permission } from '../core/registry';
 import { useAdminCopy } from '../shared/copy';
@@ -54,8 +54,8 @@ export function AdminLayout({ permissions, onLogout, children }: { permissions: 
       if (!links.length) return null;
       return <div className="cc-nav-group" key={item.id}>
         {item.id !== 'overview' && <Link className="cc-nav-label" to={item.route}
-          aria-current={currentPath === item.route ? 'page' : undefined} onClick={() => setDialog(undefined)}>
-          <item.icon size={16} aria-hidden="true" />{t(item.label)}
+          aria-current={currentPath === item.route ? 'page' : undefined} aria-label={t(item.label)} title={t(item.label)} onClick={() => setDialog(undefined)}>
+          <item.icon className="cc-nav-compact-icon" size={18} aria-hidden="true" /><span>{t(item.label)}</span><ChevronRight className="cc-nav-chevron" size={13} aria-hidden="true" />
         </Link>}
         {links.map(module => <NavLink className="cc-nav-link" key={module.id} to={module.route}
           end={module.id === 'overview'} title={t(module.label)} onClick={() => setDialog(undefined)}>
@@ -85,14 +85,18 @@ export function AdminLayout({ permissions, onLogout, children }: { permissions: 
           aria-expanded={!collapsed} onClick={() => setCollapsed(value => !value)}>
           {collapsed ? <ArrowRightToLine size={18} /> : <ArrowLeftToLine size={18} />}
         </Button>
-        <nav className="cc-crumbs" aria-label="Breadcrumb">
+        <nav className="cc-crumbs" aria-label={t('Breadcrumb')}>
           {workspace.id === 'overview' ?
             <a className="cc-site-link" href="/" target="_blank" rel="noreferrer">devtiendang.blog <ArrowUpRight size={14} aria-hidden="true" /></a> :
             <Link to="/admin/">Control Center</Link>}
           {workspace.id !== 'overview' && <><ChevronRight size={14} /><Link to={workspace.route}>{t(workspace.label)}</Link></>}
-          {current && current.workspace !== 'overview' && <><ChevronRight size={14} /><span aria-current="page">{t(current.label)}</span></>}
+          {current && current.workspace !== 'overview' && current.route !== workspace.route && <><ChevronRight size={14} /><span aria-current="page">{t(current.label)}</span></>}
         </nav>
-        <Link to="/admin/" className="cc-mobile-brand"><Brand /></Link>
+        {current && current.route !== workspace.route && workspace.id !== 'overview'
+          ? <Link className="cc-mobile-brand cc-mobile-back" to={workspace.route} aria-label={`${t('Back to workspace')} ${t(workspace.label)}`}>
+              <ChevronLeft size={20} aria-hidden="true" /><span>{t(workspace.label)}</span>
+            </Link>
+          : <Link to="/admin/" className="cc-mobile-brand"><Brand /></Link>}
       </div>
       <div className="cc-topbar-end">
         <Button className="cc-search" onClick={openSearch} aria-label={t('Search modules')}><Search size={17} aria-hidden="true" /><span>{t('Search modules')}</span><kbd>⌘ K</kbd></Button>
@@ -103,10 +107,10 @@ export function AdminLayout({ permissions, onLogout, children }: { permissions: 
 
     <main ref={main} tabIndex={-1} id="cc-main" className="cc-main">{children}</main>
 
-    <nav className="cc-mobile-nav" aria-label="Workspaces">
+    <nav className="cc-mobile-nav" aria-label={t('Workspaces')}>
       {workspaces.map(item => <Link key={item.id} className={workspace.id === item.id ? 'cc-selected' : undefined}
-        aria-current={workspace.id === item.id ? 'location' : undefined} to={item.route}><item.icon size={19} /><span>{t(item.label)}</span></Link>)}
-      <button type="button" aria-expanded={dialog === 'menu'} onClick={() => setDialog('menu')}><MoreHorizontal size={20} /><span>{t('More')}</span></button>
+        aria-current={workspace.id === item.id ? 'location' : undefined} to={item.route}><i><item.icon size={20} aria-hidden="true" /></i><span>{t(item.label)}</span></Link>)}
+      <button type="button" aria-expanded={dialog === 'menu'} onClick={() => setDialog('menu')}><i><MoreHorizontal size={20} aria-hidden="true" /></i><span>{t('More')}</span></button>
     </nav>
 
     {dialog === 'search' && <Dialog title={t('Find a module')} onClose={() => setDialog(undefined)}>

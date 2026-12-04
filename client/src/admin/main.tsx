@@ -15,12 +15,16 @@ function ControlCenter() {
   useEffect(() => {
     const narrow = window.matchMedia('(max-width: 875px)');
     const updateColor = () => {
-      const color = narrow.matches ? '#0e1e1c' : theme === 'dark' ? '#182825' : '#ffffff';
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+      const token = narrow.matches ? '--cc-mobile-header' : '--cc-panel';
+      const color = getComputedStyle(document.body).getPropertyValue(token).trim();
+      if (color) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
     };
-    updateColor();
+    const frame = requestAnimationFrame(updateColor);
     narrow.addEventListener('change', updateColor);
-    return () => narrow.removeEventListener('change', updateColor);
+    return () => {
+      cancelAnimationFrame(frame);
+      narrow.removeEventListener('change', updateColor);
+    };
   }, [theme]);
   return <ErrorBoundary>
     <AdminApp />

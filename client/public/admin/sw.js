@@ -1,4 +1,4 @@
-const cacheName = 'dvt-control-center-static-v3';
+const cacheName = 'dvt-control-center-static-v4';
 const offlineUrl = '/admin/offline.html';
 const staticAsset = /^\/assets\/[\w.-]+-[\w-]{8,}\.(?:js|css|woff2)$/;
 

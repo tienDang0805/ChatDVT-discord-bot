@@ -1,38 +1,41 @@
 import { useAdminCopy } from '../../shared/copy';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../../../shared/api';
 import { adminApi, displayNumber, displayTime, useAdminData } from '../../shared/data';
 import { Button, DataTable, Failure, PageHeading, Panel, Pending } from '../../shared/ui';
+import { ChatDvtBack, serverLink, ServerPicker, useDiscordServers, validServer } from './discord';
+import './chatdvt.css';
 
-type Guild = { id: string; name: string };
 type Conversation = {
   id: number; type: string; createdAt: string; content?: string; message?: string; response: string; username?: string;
 };
 type ConversationPage = { data: Conversation[]; pagination: { current: number; total: number; totalRecords: number } };
 
 export function Conversations() {
-  const { t } = useAdminCopy();
+  const { t, locale } = useAdminCopy();
+  const [scope, setScope] = useSearchParams();
   const [platform, setPlatform] = useState<'discord' | 'facebook'>('discord');
-  const [guildId, setGuildId] = useState('global');
+  const guildId = validServer(scope.get('guildId'));
   const [page, setPage] = useState(1);
   const [input, setInput] = useState('');
   const [search, setSearch] = useState('');
-  const guilds = useAdminData<Guild[]>('/guilds');
+  const guilds = useDiscordServers();
   const parameters = new URLSearchParams({ page: String(page), search });
-  const pathname = platform === 'discord' ? `/logs/${guildId}` : `${adminApi}/chatdvt/conversations/facebook`;
+  const pathname = platform === 'discord' ? `/logs/${guildId || 'global'}` : `${adminApi}/chatdvt/conversations/facebook`;
   const query = useAdminData<ConversationPage>(`${pathname}?${parameters}`);
-  return <div className="cc-page">
+  return <div className="cc-page dvt-page">
+    <ChatDvtBack to={guildId ? serverLink('/servers', guildId) : '/admin/chatdvt'} label={guildId ? 'Back to servers' : 'Back to ChatDVT'} />
     <PageHeading title={t('Conversations')} description={t('Review stored Discord and Facebook exchanges. Public web chat has no server-side conversation history.')} />
-    <form className="cc-filter" onSubmit={event => { event.preventDefault(); setSearch(input.trim()); setPage(1); }}>
+    <form className="cc-filter dvt-filter" onSubmit={event => { event.preventDefault(); setSearch(input.trim()); setPage(1); }}>
       <label>{t('Channel')}<select className="cc-field" value={platform} onChange={event => {
         setPlatform(event.target.value === 'facebook' ? 'facebook' : 'discord'); setPage(1);
       }}><option value="discord">Discord</option><option value="facebook">Facebook</option></select></label>
-      {platform === 'discord' && <label>{t('Server')}<select className="cc-field" value={guildId} onChange={event => {
-        setGuildId(event.target.value); setPage(1);
-      }}><option value="global">{t('All servers')}</option>{guilds.data?.map(guild => <option key={guild.id} value={guild.id}>{guild.name}</option>)}</select></label>}
+      {platform === 'discord' && <ServerPicker servers={guilds.data?.servers ?? []} value={guildId} defaultLabel="All servers" onChange={value => {
+        setScope(value ? { guildId: value } : {}, { replace: true }); setPage(1);
+      }} />}
       <label>{t('Search history')}<input className="cc-field" type="search" enterKeyHint="search" maxLength={120} value={input}
         placeholder={t('Message or reply')} onChange={event => setInput(event.target.value)} /></label>
       <Button type="submit">{t('Search')}</Button>
@@ -45,14 +48,14 @@ export function Conversations() {
         <DataTable label={t('Conversation history')} rows={query.data.data} rowKey={row => row.id}
           empty={t(search ? 'No conversations match this search.' : 'There are no stored conversations for this channel.')}
           columns={[
-            { label: t('Time'), render: row => <time dateTime={row.createdAt}>{displayTime(row.createdAt)}</time> },
+            { label: t('Time'), render: row => <time dateTime={row.createdAt}>{displayTime(row.createdAt, locale)}</time> },
             { label: t('Type'), render: row => row.type },
             ...(platform === 'discord' ? [{ label: t('User'), render: (row: Conversation) => row.username }] : []),
             { label: t('Message'), render: row => <span className="cc-message">{row.content ?? row.message}</span> },
             { label: t('Reply'), render: row => <span className="cc-message">{row.response}</span> },
           ]} />
         {query.data.pagination.total > 0 && <div className="cc-pagination">
-          <span>{displayNumber.format(query.data.pagination.totalRecords)} exchanges · Page {page} of {query.data.pagination.total}</span>
+          <span>{displayNumber.format(query.data.pagination.totalRecords)} {t('exchanges')} · {t('Page')} {page} / {query.data.pagination.total}</span>
           <Button aria-label={t('Previous page')} onClick={() => setPage(page - 1)} disabled={page <= 1}><ChevronLeft size={19} /></Button>
           <Button aria-label={t('Next page')} onClick={() => setPage(page + 1)} disabled={page >= query.data.pagination.total}><ChevronRight size={19} /></Button>
         </div>}
@@ -123,25 +126,26 @@ function CredentialForm({ guildId }: { guildId: string }) {
 
 export function BotConfiguration() {
   const { t } = useAdminCopy();
-  const [guildId, setGuildId] = useState('global');
-  const guilds = useAdminData<Guild[]>('/guilds');
-  const persona = useAdminData<Persona>(`/bot-persona?guildId=${guildId}`);
-  return <div className="cc-page">
+  const [scope, setScope] = useSearchParams();
+  const guildId = validServer(scope.get('guildId'));
+  const guilds = useDiscordServers();
+  const persona = useAdminData<Persona>(`/bot-persona?guildId=${guildId || 'global'}`);
+  return <div className="cc-page dvt-page">
+    <ChatDvtBack to={guildId ? serverLink('/servers', guildId) : '/admin/chatdvt'} label={guildId ? 'Back to servers' : 'Back to ChatDVT'} />
     <PageHeading title={t('Bot identity & configuration')} description={t('Set the Discord persona and Gemini credentials globally or for an individual server.')} />
-    <div className="cc-filter"><label>Configuration scope
-      <select className="cc-field" value={guildId} onChange={event => setGuildId(event.target.value)}>
-        <option value="global">{t('Global default')}</option>{guilds.data?.map(guild => <option key={guild.id} value={guild.id}>{guild.name}</option>)}
-      </select></label>
+    <div className="cc-filter dvt-filter">
+      <ServerPicker servers={guilds.data?.servers ?? []} value={guildId} defaultLabel="Global default"
+        onChange={value => setScope(value ? { guildId: value } : {}, { replace: true })} />
     </div>
     {guilds.error && <Failure message="The server list is unavailable." retry={guilds.retry} />}
     <div className="cc-columns">
       <Panel title={t('Bot persona')}>
         {persona.loading && <Pending />}
         {persona.error && <Failure message={persona.error} retry={persona.retry} />}
-        {persona.data && <PersonaForm key={guildId} initial={persona.data} guildId={guildId} />}
+        {persona.data && <PersonaForm key={guildId} initial={persona.data} guildId={guildId || 'global'} />}
       </Panel>
-      <CredentialForm key={guildId} guildId={guildId} />
+      <CredentialForm key={guildId} guildId={guildId || 'global'} />
     </div>
-    <Link className="cc-text-link" to="/admin/chatdvt/prompts">Open Prompt studio <ChevronRight size={16} /></Link>
+    <Link className="cc-text-link" to={guildId ? serverLink('/prompts/discord', guildId) : '/admin/chatdvt/prompts/discord'}>{t('Discord system prompts')} <ChevronRight size={16} /></Link>
   </div>;
 }

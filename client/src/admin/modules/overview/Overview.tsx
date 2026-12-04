@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { AlertTriangle, ArrowRight, BarChart3, CheckCircle2, Download, Eye, RefreshCw, Timer, Unplug, Users } from 'lucide-react';
+import { AlertTriangle, ArrowRight, BarChart3, CheckCircle2, Download, Eye, Globe2, MessageSquare, RefreshCw, Server, Timer, Unplug, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { adminApi, dateAt, displayNumber, displayTime, rangeUrl, useAdminData, type Activity, type Health, type Report } from '../../shared/data';
 import { useAdminCopy } from '../../shared/copy';
-import { Button, Failure, Pending, Timeline } from '../../shared/ui';
+import { Button, Failure, PageHeading, Panel, Pending, Timeline } from '../../shared/ui';
 import { RecentEvents } from './RecentEvents';
 import { HealthItems } from '../system/System';
 
@@ -14,15 +14,18 @@ function ServiceStatus({ health }: { health: Health }) {
   const Icon = healthy ? CheckCircle2 : connected ? AlertTriangle : Unplug;
   return <div className="cc-ledger-checks" data-healthy={healthy}>
     <div className="cc-ledger-status">
-      <Icon size={26} aria-hidden="true" />
-      <div><p>ChatDVT</p>
-        <h2>{t(healthy ? 'Discord gateway connected' : connected ? 'Infrastructure needs attention' : 'Discord gateway disconnected')}</h2>
-        <Link className="cc-text-link" to="/admin/system/infrastructure">{t('View infrastructure checks')} <ArrowRight size={15} aria-hidden="true" /></Link>
-      </div>
+      <Icon size={20} aria-hidden="true" />
+      <strong>{t(healthy ? 'Discord gateway connected' : connected ? 'Infrastructure needs attention' : 'Discord gateway disconnected')}</strong>
     </div>
     <HealthItems health={health} includeGateway={false} />
   </div>;
 }
+
+const shortcuts = [
+  { label: 'ChatDVT', path: '/admin/chatdvt', detail: 'Manage servers, member personas, and prompts.', icon: MessageSquare },
+  { label: 'Website', path: '/admin/website', detail: 'Review analytics, your CV, and blog posts.', icon: Globe2 },
+  { label: 'System', path: '/admin/system', detail: 'Check service health and admin activity.', icon: Server },
+];
 
 function TrafficChart({ trend }: { trend: Report['trend'] }) {
   const { t, locale } = useAdminCopy();
@@ -74,19 +77,12 @@ export function Overview() {
   ];
 
   return <div className="cc-page cc-ledger">
-    <header className="cc-overview-intro">
-      <h1>{t('Overview')}</h1>
-      <div className="cc-overview-tools">
+    <PageHeading title={t('Overview')} description={t('Your website activity and service status in one place.')} action={<div className="cc-overview-tools">
         <Button onClick={refresh} aria-label={t('Refresh overview')} title={t('Refresh overview')}>
           <RefreshCw size={16} aria-hidden="true" /><span>{t('Refresh')}</span>
         </Button>
-      </div>
-    </header>
-    <section aria-label={t('Service health')} className="cc-ledger-service">
-      {health.loading && <Pending />}
-      {health.error && <Failure message="Service checks are unavailable." retry={health.retry} />}
-      {health.data && <ServiceStatus health={health.data} />}
-    </section>
+      </div>} />
+    <div className="cc-overview-grid">
     <section className="cc-traffic-focus" aria-labelledby="cc-traffic-heading">
       <header><div><h2 id="cc-traffic-heading"><BarChart3 size={23} aria-hidden="true" />{t('Website traffic')}</h2>
         <p>{t('Browser traffic estimate')}</p></div>
@@ -108,6 +104,20 @@ export function Overview() {
         {Boolean(website.data?.unclassified || cv.data?.unclassified) && <> {t('Older, unclassified visits are outside these totals.')}</>}
       </p>
     </section>
+    <div className="cc-overview-side">
+      <Panel title={t('Service health')} actions={<Link className="cc-text-link" to="/admin/system/infrastructure">{t('Infrastructure')}<ArrowRight size={15} aria-hidden="true" /></Link>}>
+        {health.loading && <Pending />}
+        {health.error && <Failure message="Service checks are unavailable." retry={health.retry} />}
+        {health.data && <ServiceStatus health={health.data} />}
+      </Panel>
+      <nav className="cc-panel cc-workspace-list" aria-label={t('Workspaces')}>
+        {shortcuts.map(({ label, path, detail, icon: Icon }) => <Link className="cc-module-row" key={label} to={path}>
+          <i aria-hidden="true"><Icon size={19} /></i>
+          <span><strong>{t(label)}</strong><small>{t(detail)}</small></span><ArrowRight size={16} aria-hidden="true" />
+        </Link>)}
+      </nav>
+    </div>
+    </div>
     <section className="cc-feed" aria-label={t('Recent website events')}>
       <header className="cc-feed-top">
         <div className="cc-feed-segments" role="group" aria-label={t('Filter events')}>

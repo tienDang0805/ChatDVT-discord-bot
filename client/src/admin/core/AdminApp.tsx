@@ -18,6 +18,10 @@ const aliases = {
   '/admin/logs': '/admin/chatdvt/conversations',
   '/admin/notifications': '/admin/chatdvt/notifications',
   '/admin/settings': '/admin/chatdvt/configuration',
+  '/admin/control': '/admin/chatdvt/servers',
+  '/admin/users': '/admin/chatdvt/members',
+  '/admin/identity': '/admin/chatdvt/members',
+  '/admin/prompts': '/admin/chatdvt/prompts/discord',
   '/admin/web-chat-prompt': '/admin/chatdvt/prompts',
   '/admin/facebook-chat-prompt': '/admin/chatdvt/prompts/facebook',
 };
@@ -67,15 +71,29 @@ function WorkspaceHome({ workspace, permissions }: { workspace: typeof workspace
   const descriptions = {
     overview: '',
     website: 'Measure traffic, manage your public CV, and publish to the blog.',
-    chatdvt: 'Manage notifications, conversation history, prompts, and bot configuration.',
+    chatdvt: '',
     system: 'Review administrative activity, change preferences, and check service health.',
+  };
+  const details: Record<string, string> = {
+    career: 'Follow portfolio visits, CV downloads, and contacts.',
+    analytics: 'See traffic sources and page activity.',
+    cv: 'Review the current CV and its download history.',
+    blog: 'Write, edit, and publish posts.',
+    activity: 'Review recent administrative actions.',
+    settings: 'Manage appearance, language, and installation.',
+    infrastructure: 'Check the API, database, and Discord gateway.',
   };
   return <div className="cc-page">
     <PageHeading title={t(workspace.label)} description={t(descriptions[workspace.id])} />
-    <nav aria-label={workspace.label} className="cc-panel">
-      {allowedModules(permissions).filter(module => module.workspace === workspace.id && module.navigation).map(module =>
-        <Link className="cc-module-row" key={module.id} to={module.route}><span>{t(module.label)}</span><ChevronRight size={17} /></Link>
-      )}
+    <nav aria-label={t(workspace.label)} className="cc-panel cc-workspace-list">
+      {allowedModules(permissions).filter(module => module.workspace === workspace.id && module.navigation).map(module => {
+        const Icon = module.icon;
+        return <Link className="cc-module-row" key={module.id} to={module.route}>
+          <i aria-hidden="true"><Icon size={21} /></i>
+          <span><strong>{t(module.label)}</strong>{details[module.id] && <small>{t(details[module.id])}</small>}</span>
+          <ChevronRight size={18} aria-hidden="true" />
+        </Link>;
+      })}
     </nav>
   </div>;
 }
@@ -84,21 +102,26 @@ function AdminRoutes({ permissions }: { permissions: Permission[] }) {
   const { t } = useAdminCopy();
   const location = useLocation();
   const modules = allowedModules(permissions);
+  const promptNames: Record<string, string> = { 'discord-prompts': 'Discord', prompts: 'Web chat prompt', facebook: 'Facebook chat prompt' };
+  const promptTabs = Object.entries(promptNames).flatMap(([id, label]) => {
+    const item = modules.find(module => module.id === id);
+    return item ? [{ ...item, label }] : [];
+  });
   return <Suspense fallback={<Pending />}><Routes>
     {modules.map(module => {
       const Page = module.component;
-      const prompt = module.id === 'prompts' || module.id === 'facebook';
+      const prompt = Object.hasOwn(promptNames, module.id);
       return <Route key={module.id} path={module.route} element={<div className={module.retained ? 'cc-retained' : undefined}>
-        {prompt && <nav className="cc-tabs" aria-label="Prompt studio channels">
-          {modules.filter(item => item.id === 'prompts' || item.id === 'facebook').map(item =>
-            <Link key={item.id} aria-current={item.id === module.id ? 'page' : undefined} to={item.route}>
-              {t(item.id === 'prompts' ? 'Web chat prompt' : 'Facebook chat prompt')}
+        {prompt && <nav className="cc-tabs" aria-label={t('Prompt studio channels')}>
+          {promptTabs.map(({ id, label, route }) =>
+            <Link key={id} aria-current={id === module.id ? 'page' : undefined} to={{ pathname: route, search: location.search }}>
+              {t(label)}
             </Link>)}
         </nav>}
         <Page key={module.id} />
       </div>} />;
     })}
-    {workspaces.slice(1).map(workspace => <Route key={workspace.id} path={workspace.route}
+    {workspaces.filter(workspace => workspace.id === 'website' || workspace.id === 'system').map(workspace => <Route key={workspace.id} path={workspace.route}
       element={<WorkspaceHome workspace={workspace} permissions={permissions} />} />)}
     {Object.entries(aliases).map(([previous, next]) => <Route key={previous} path={previous} element={<Navigate to={next + location.search} replace />} />)}
     <Route path="*" element={<MissingModule />} />
