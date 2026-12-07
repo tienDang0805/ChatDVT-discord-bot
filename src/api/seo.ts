@@ -4,6 +4,7 @@ import path from 'path';
 import { prisma } from '../database/prisma';
 import { isFeatureIndexable } from '../shared/featureCatalog';
 import { AUTHOR_SCHEMA, CHATDVT_ENTITY_ID, CHATDVT_FEATURES, CHATDVT_SOURCE_URL, HOME_PAGE_META, ME_PAGE_META, MOBILE_ENGINEER_TITLE } from '../shared/siteIdentity';
+import { LIVE_CAPTION_APP } from '../shared/browserApps';
 import { WALLPAPER_APP, wallpaperSoftwareProperties } from '../shared/desktopApps';
 import { CHATDVT_META, CHATDVT_HISTORY_PATH, CHATDVT_HISTORY_DESCRIPTION, CHATDVT_ARTICLE_SUBJECT } from '../shared/chatdvt';
 
@@ -14,7 +15,7 @@ const DEFAULT_OG_IMAGE = `${SITE_URL}/site-og.png`;
 const HOME_LAST_MODIFIED = '2026-11-22';
 const ME_LAST_MODIFIED = '2026-11-22';
 const INDEXABLE_PATHS = new Set([
-  '/', '/ecosystem', '/playground', '/apps', WALLPAPER_APP.path, '/me', '/blog', '/blog/chatdvt-phan-1', '/chat',
+  '/', '/ecosystem', '/playground', '/apps', WALLPAPER_APP.path, LIVE_CAPTION_APP.path, '/me', '/blog', '/blog/chatdvt-phan-1', '/chat',
   '/mermaid-tutorial',
   '/english/chat', '/english/flashcard', '/english/challenge',
   '/english/dictionary', '/english/daily-puzzle', '/english/word-sprint',
@@ -47,6 +48,13 @@ const ROUTE_META: Record<string, RouteMeta> = {
     title: 'Ứng dụng & phần mềm | Đặng Văn Tiến',
     description: 'Các app và phần mềm Đặng Văn Tiến tự làm. TD-WallpaperEngine cho Windows, kèm ảnh giao diện, bản tải và source code.',
     pageType: 'collection', lastmod: WALLPAPER_APP.updatedAt, changefreq: 'monthly',
+  },
+  [LIVE_CAPTION_APP.path]: {
+    title: LIVE_CAPTION_APP.name, description: LIVE_CAPTION_APP.description.vi,
+    image: `${SITE_URL}${LIVE_CAPTION_APP.previewImage}`, pageType: 'website', changefreq: 'monthly',
+  },
+  [LIVE_CAPTION_APP.privacyPath]: {
+    title: LIVE_CAPTION_APP.privacyTitle.vi, description: LIVE_CAPTION_APP.privacyDescription.vi, indexable: false,
   },
   [WALLPAPER_APP.path]: {
     title: 'TD-WallpaperEngine — Hình nền ảnh & video cho Windows',
@@ -565,6 +573,13 @@ const ROUTE_META: Record<string, RouteMeta> = {
 const EN_ROUTE_META: Record<string, RouteMeta> = {
   '/cicd-visualizer': { title: 'CI/CD Visualizer', description: 'Import or paste GitHub Actions YAML and explore jobs, steps and dependencies in an interactive diagram in your browser.', pageType: 'webapp', indexable: false, lastmod: '2026-10-13' },
   '/apps': { title: 'Apps & software', description: 'Apps and software built by Đặng Văn Tiến. TD-WallpaperEngine for Windows, with screenshots, downloads and source code.', pageType: 'collection', lastmod: WALLPAPER_APP.updatedAt, changefreq: 'monthly' },
+  [LIVE_CAPTION_APP.path]: {
+    title: LIVE_CAPTION_APP.name, description: LIVE_CAPTION_APP.description.en,
+    image: `${SITE_URL}${LIVE_CAPTION_APP.previewImage}`, pageType: 'website', changefreq: 'monthly',
+  },
+  [LIVE_CAPTION_APP.privacyPath]: {
+    title: LIVE_CAPTION_APP.privacyTitle.en, description: LIVE_CAPTION_APP.privacyDescription.en, indexable: false,
+  },
   [WALLPAPER_APP.path]: { title: 'TD-WallpaperEngine — Image & video wallpapers for Windows', description: WALLPAPER_APP.description.en, image: `${SITE_URL}${WALLPAPER_APP.image}`, schemaName: WALLPAPER_APP.name, pageType: 'software', lastmod: WALLPAPER_APP.updatedAt, changefreq: 'monthly' },
   '/': { ...HOME_PAGE_META.en, pageType: 'website', lastmod: HOME_LAST_MODIFIED, priority: 1, changefreq: 'weekly' },
   '/ecosystem': { title: 'The ChatDVT Ecosystem — AI, tools, learning and games', description: 'Explore the ChatDVT ecosystem: an AI chatbot for Discord and the web, developer tools, English learning, games and community experiences.', schemaName: 'The ChatDVT Ecosystem', pageType: 'collection', lastmod: '2026-09-30', priority: 0.9, changefreq: 'weekly' },

@@ -290,3 +290,20 @@ test('HTTP public renderer reads published blog data, protects errors and preser
   assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
   assert.doesNotMatch(await response.text(), /Simulated database/);
 });
+
+test('the caption extension and its privacy policy are publicly rendered in both locales', () => {
+  const extension = '/apps/td-livecaptionandtrans';
+  for (const prefix of ['', '/en']) {
+    const overview = prefix + extension;
+    const privacy = overview + '/privacy';
+    assert.match(rootContent(renderPublicHtml(template, prefix + '/apps')), new RegExp(`href="${overview}"`));
+    const app = rootContent(renderPublicHtml(template, overview));
+    assert.match(app, /TD Live Caption &amp; Trans/);
+    assert.match(app, new RegExp(`href="${privacy}"`));
+    assert.doesNotMatch(app, /chromewebstore\.google\.com\/detail\//);
+    const policy = rootContent(renderPublicHtml(template, privacy));
+    assert.match(policy, /Translator API/);
+    assert.match(policy, /90/);
+    assert.match(policy, new RegExp(`href="${overview}"`));
+  }
+});

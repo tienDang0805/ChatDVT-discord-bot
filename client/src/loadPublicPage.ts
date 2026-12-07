@@ -1,10 +1,13 @@
 import type { ComponentType } from 'react';
+import { LIVE_CAPTION_APP } from '../../src/shared/browserApps';
 import { stripLocalePrefix } from './shared/i18n';
 
 const loaders = {
   '/': () => import('./site/pages/HomePage').then(module => module.HomePage),
   '/me': () => import('./site/pages/MePage').then(module => module.MePage),
   '/playground': () => import('./site/pages/PlaygroundPage').then(module => module.PlaygroundPage),
+  [LIVE_CAPTION_APP.path]: () => import('./site/pages/LiveCaptionAppPage').then(module => module.LiveCaptionAppPage),
+  [LIVE_CAPTION_APP.privacyPath]: () => import('./site/pages/LiveCaptionAppPage').then(module => module.LiveCaptionPrivacyPage),
   '/apps': () => import('./site/pages/AppsPage').then(module => module.AppsPage),
   '/apps/td-wallpaperengine': () => import('./site/pages/WallpaperAppPage').then(module => module.WallpaperAppPage),
   '/discord': () => import('./site/pages/DiscordPage').then(module => module.DiscordPage),
