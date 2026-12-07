@@ -27,7 +27,7 @@ export function LiveCaptionAppPage() {
       <p>{app.description[locale]}</p>
     </header>
     <figure className="wallpaper-preview">
-      <img src={app.previewImage} width={1280} height={800} decoding="async" alt={en ? 'English captions and a Vietnamese translation in a window over VS Code' : 'Phụ đề tiếng Anh và bản dịch tiếng Việt trong khung nổi trên VS Code'} />
+      <img src={app.previewImage} width={1280} height={800} decoding="async" alt={en ? 'Two floating lines of English captions and the optional mascot over VS Code' : 'Hai dòng phụ đề tiếng Anh nổi và mascot tùy chọn trên VS Code'} />
       <figcaption>{en ? 'The floating caption window on macOS.' : 'Khung phụ đề nổi trên macOS.'}</figcaption>
     </figure>
     <section className="wallpaper-section wallpaper-start" aria-labelledby="caption-start">
