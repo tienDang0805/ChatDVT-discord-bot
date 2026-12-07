@@ -7,8 +7,8 @@ export const LIVE_CAPTION_APP = {
   previewImage: '/images/apps/td-livecaptionandtrans-pip.png',
   promoImage: '/images/apps/td-livecaptionandtrans-promo.png',
   description: {
-    vi: 'Phụ đề tiếng Anh trong khung nổi khi nghe podcast hoặc video trong Chrome. Bôi đen để dịch sang tiếng Việt ngay trên thiết bị.',
-    en: 'Floating English captions for podcasts and videos in Chrome. Select text to translate it into Vietnamese on your device.',
+    vi: 'Hai dòng phụ đề tiếng Anh nổi cho podcast và video trong Chrome. Bôi đen để xem nghĩa tiếng Việt và từ loại ngay trên thiết bị.',
+    en: 'Two lines of floating English captions for podcasts and videos in Chrome. Select a word to look up its Vietnamese meaning and word class on your device.',
   },
   privacyTitle: {
     vi: 'Chính sách riêng tư của TD Live Caption & Trans',

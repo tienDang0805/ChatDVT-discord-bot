@@ -10,13 +10,13 @@ export function LiveCaptionAppPage() {
   usePageMeta(app.name, { description: app.description[locale], image: app.previewImage });
 
   const steps = en ? [
-    'Play a podcast or video in Chrome and click the extension icon on that tab.',
-    'Click Mở khung nổi to open the floating captions. Chrome may ask to download an English speech pack.',
-    'Select text and click Dịch to translate. Click Về trực tiếp to catch up, or Dừng to finish.',
+    'Play a podcast or video and click the Chrome extension icon to show two floating lines of captions.',
+    'If Chrome asks for the English speech pack, select Tải tiếng Anh in the floating window.',
+    'Select a word or phrase and click Dịch to see its meaning and word class. Press Esc for live captions, or close the window to stop.',
   ] : [
-    'Phát podcast hoặc video trong Chrome và bấm icon extension trên tab đó.',
-    'Bấm Mở khung nổi để xem phụ đề. Lần đầu, Chrome có thể yêu cầu tải gói nhận dạng tiếng Anh.',
-    'Bôi đen chữ và bấm Dịch để xem nghĩa. Bấm Về trực tiếp để xem câu mới hoặc Dừng để kết thúc.',
+    'Phát podcast hoặc video rồi bấm icon extension để hiện hai dòng phụ đề nổi.',
+    'Nếu Chrome yêu cầu gói nhận dạng, bấm Tải tiếng Anh ngay trong khung nổi.',
+    'Bôi đen chữ và bấm Dịch để xem nghĩa, từ loại. Nhấn Esc để về trực tiếp hoặc đóng khung để dừng.',
   ];
 
   return <SiteLayout><article className="site-container apps-page wallpaper-page">
@@ -58,7 +58,7 @@ export function LiveCaptionPrivacyPage() {
     },
     {
       title: 'Retention and deletion',
-      text: 'The session keeps approximately 90 seconds of caption history in memory. The visible transcript remains in place while you review a selection. Select Dừng or close the control tab to release the capture and clear session data. The extension saves no recordings, captions or translations to disk.',
+      text: 'The session keeps approximately 90 seconds of caption history in memory. The visible transcript remains in place while you review a selection. Close the floating window or select Dừng phụ đề in the extension menu to release capture and clear session data. The extension saves no recordings, captions or translations to disk.',
     },
   ] : [
     {
@@ -71,7 +71,7 @@ export function LiveCaptionPrivacyPage() {
     },
     {
       title: 'Lưu giữ và xóa dữ liệu',
-      text: 'Phiên giữ khoảng 90 giây lịch sử phụ đề trong bộ nhớ. Phụ đề đang hiển thị giữ nguyên trong lúc bạn xem lại vùng chọn. Bấm Dừng hoặc đóng tab điều khiển để giải phóng capture và xóa dữ liệu phiên. Extension không lưu file ghi âm, phụ đề hoặc bản dịch vào đĩa.',
+      text: 'Phiên giữ khoảng 90 giây lịch sử phụ đề trong bộ nhớ. Phụ đề đang hiển thị giữ nguyên trong lúc bạn xem lại vùng chọn. Đóng khung nổi hoặc chọn Dừng phụ đề trong menu extension để giải phóng capture và xóa dữ liệu phiên. Extension không lưu file ghi âm, phụ đề hoặc bản dịch vào đĩa.',
     },
   ];
 
