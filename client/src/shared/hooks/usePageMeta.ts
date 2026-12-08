@@ -3,7 +3,6 @@ import { useContext, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { isFeatureIndexable } from '../../../../src/shared/featureCatalog';
 import { AUTHOR_SCHEMA as AUTHOR, CHATDVT_ENTITY_ID, CHATDVT_FEATURES, CHATDVT_SOURCE_URL, HOME_PAGE_META } from '../../../../src/shared/siteIdentity';
-import { LIVE_CAPTION_APP } from '../../../../src/shared/browserApps';
 import { WALLPAPER_APP, wallpaperSoftwareProperties } from '../../../../src/shared/desktopApps';
 import { CHATDVT_HISTORY_PATH, CHATDVT_ARTICLE_SUBJECT } from '../../../../src/shared/chatdvt';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -15,10 +14,10 @@ const SITE_ALTERNATE_NAMES = ['Tiến Đặng', 'Tien Dang', 'devtiendang.blog']
 const DEFAULT_DESCRIPTION = HOME_PAGE_META.vi.description;
 const DEFAULT_IMAGE = `${SITE_URL}/site-og.png`;
 const INDEXABLE_PATHS = new Set([
-  '/', '/ecosystem', '/playground', '/apps', WALLPAPER_APP.path, LIVE_CAPTION_APP.path, '/me', '/blog', '/mermaid-tutorial',
+  '/', '/ecosystem', '/playground', '/apps', WALLPAPER_APP.path, '/me', '/blog', '/mermaid-tutorial',
 ]);
 const INDEXABLE_PREFIXES = ['/blog/', '/english/'];
-const LOCALIZED_PATHS = new Set(['/', '/ecosystem', '/playground', '/cicd-visualizer', '/apps', WALLPAPER_APP.path, LIVE_CAPTION_APP.path, LIVE_CAPTION_APP.privacyPath, '/mobile', '/discord', '/chat', '/me']);
+const LOCALIZED_PATHS = new Set(['/', '/ecosystem', '/playground', '/cicd-visualizer', '/apps', WALLPAPER_APP.path, '/mobile', '/discord', '/chat', '/me']);
 
 
 function setMetaTag(property: string, content: string, isName = false): void {

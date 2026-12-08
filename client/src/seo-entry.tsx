@@ -14,8 +14,6 @@ import { PublicPageDataContext, type PublicPageData } from './shared/contexts/Pu
 import { HomePage } from './site/pages/HomePage';
 import { MePage } from './site/pages/MePage';
 import { PlaygroundPage } from './site/pages/PlaygroundPage';
-import { LIVE_CAPTION_APP } from '../../src/shared/browserApps';
-import { LiveCaptionAppPage, LiveCaptionPrivacyPage } from './site/pages/LiveCaptionAppPage';
 import { AppsPage } from './site/pages/AppsPage';
 import { WallpaperAppPage } from './site/pages/WallpaperAppPage';
 import { DiscordPage } from './site/pages/DiscordPage';
@@ -26,7 +24,6 @@ export { DEFAULT_BLOG_POST } from './shared/data/defaultBlogPost';
 
 const pages = {
   '/': HomePage, '/me': MePage, '/playground': PlaygroundPage,
-  [LIVE_CAPTION_APP.path]: LiveCaptionAppPage, [LIVE_CAPTION_APP.privacyPath]: LiveCaptionPrivacyPage,
   '/apps': AppsPage, '/apps/td-wallpaperengine': WallpaperAppPage,
   '/discord': DiscordPage, '/chat': ChatDVTChatPage, '/blog': BlogPage,
 };

@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AppShell } from './shared/components/AppShell';
 import { SiteLoadingFallback } from './site/components/SiteLoadingFallback';
-import { LIVE_CAPTION_APP } from '../../src/shared/browserApps';
 import { siteLoadingView } from './site/components/siteLoadingView';
 
 const _p = new URLSearchParams(window.location.search);
@@ -12,8 +11,6 @@ const HomePage = lazy(() => import('./site/pages/HomePage').then(m => ({ default
 const EcosystemPage = lazy(() => import('./site/pages/EcosystemPage').then(m => ({ default: m.EcosystemPage })));
 const PlaygroundPage = lazy(() => import('./site/pages/PlaygroundPage').then(m => ({ default: m.PlaygroundPage })));
 const AppsPage = lazy(() => import('./site/pages/AppsPage').then(m => ({ default: m.AppsPage })));
-const LiveCaptionAppPage = lazy(() => import('./site/pages/LiveCaptionAppPage').then(m => ({ default: m.LiveCaptionAppPage })));
-const LiveCaptionPrivacyPage = lazy(() => import('./site/pages/LiveCaptionAppPage').then(m => ({ default: m.LiveCaptionPrivacyPage })));
 const WallpaperAppPage = lazy(() => import('./site/pages/WallpaperAppPage').then(m => ({ default: m.WallpaperAppPage })));
 const MobilePage = lazy(() => import('./site/pages/MobilePage').then(m => ({ default: m.MobilePage })));
 const DiscordPage = lazy(() => import('./site/pages/DiscordPage').then(m => ({ default: m.DiscordPage })));
@@ -138,10 +135,6 @@ function App({ initialPage }: { initialPage?: { pathname: string; Component: Com
             <Route path="/en/apps" element={publicPage(AppsPage)} />
             <Route path="/apps/td-wallpaperengine" element={publicPage(WallpaperAppPage)} />
             <Route path="/en/apps/td-wallpaperengine" element={publicPage(WallpaperAppPage)} />
-            <Route path={LIVE_CAPTION_APP.path} element={publicPage(LiveCaptionAppPage)} />
-            <Route path={`/en${LIVE_CAPTION_APP.path}`} element={publicPage(LiveCaptionAppPage)} />
-            <Route path={LIVE_CAPTION_APP.privacyPath} element={publicPage(LiveCaptionPrivacyPage)} />
-            <Route path={`/en${LIVE_CAPTION_APP.privacyPath}`} element={publicPage(LiveCaptionPrivacyPage)} />
             <Route path="/mobile" element={<MobilePage />} />
             <Route path="/en/mobile" element={<MobilePage />} />
             <Route path="/discord" element={publicPage(DiscordPage)} />
