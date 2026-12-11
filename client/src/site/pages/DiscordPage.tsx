@@ -94,6 +94,7 @@ const commandGroups = [
     title: 'Cấu hình cho từng server',
     description: 'Nhóm lệnh quản trị chỉ dành cho người có quyền phù hợp.',
     commands: [
+      { syntax: '/reset-chat-history', text: 'Xóa lịch sử chat AI đã lưu trong server này. Cần quyền Quản lý máy chủ và xác nhận RESET.' },
       { syntax: '/setting view', text: 'Xem cấu hình AI hiện tại của server.' },
       { syntax: '/setting edit', text: 'Chỉnh prompt và thiết lập phản hồi của bot.' },
       { syntax: '/setting reset', text: 'Đưa cấu hình bot về mặc định.' },
@@ -137,6 +138,7 @@ const commandGroupsEn = [
     title: 'Configure the bot for your server',
     description: 'Administration commands available only to members with the appropriate permissions.',
     commands: [
+      { syntax: '/reset-chat-history', text: 'Clear AI chat history stored for this server. Requires Manage Server and RESET confirmation.' },
       { syntax: '/setting view', text: "View the server's current AI configuration." },
       { syntax: '/setting edit', text: "Edit the bot's prompt and response settings." },
       { syntax: '/setting reset', text: 'Restore the default bot configuration.' },

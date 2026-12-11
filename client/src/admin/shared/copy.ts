@@ -195,6 +195,8 @@ const vi: Record<string, string> = {
   'No recorded usage in this period.': 'Chưa ghi nhận lượt nào trong khoảng này.',
   'No Discord exchanges in this period.': 'Chưa ghi nhận hội thoại Discord trong khoảng này.',
   'Text chat': 'Chat văn bản', 'Image analysis': 'Phân tích ảnh', 'Video analysis': 'Phân tích video', 'Voice': 'Giọng nói', 'Web search': 'Tìm kiếm web',
+  'Discord root prompt': 'Prompt gốc Discord',
+  'AI tokens and errors': 'Token và lỗi AI',
   'Manage ChatDVT': 'Quản lý ChatDVT', 'Discord servers': 'Máy chủ Discord', 'View servers': 'Xem máy chủ',
   'Servers': 'Máy chủ', 'Members': 'Thành viên', 'System prompts': 'Prompt',
   'recorded exchanges': 'lượt đã ghi nhận', 'exchanges': 'lượt', 'Back to ChatDVT': 'Về ChatDVT', 'Back to servers': 'Về máy chủ',

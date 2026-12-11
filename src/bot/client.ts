@@ -1,3 +1,4 @@
+import { withDiscordAiContext } from '../shared/services/ai-usage';
 import { Client, GatewayIntentBits, Collection, Partials } from 'discord.js';
 import fs from 'fs';
 import path from 'path';
@@ -50,8 +51,14 @@ export class BotClient extends Client {
       await this.loadCommands();
 
       // Register Events
-      this.on('interactionCreate', handleInteraction);
-      this.on('messageCreate', messageCreate);
+      this.on('interactionCreate', interaction => {
+          const entryPoint = interaction.isChatInputCommand() ? interaction.commandName
+              : interaction.isModalSubmit() && interaction.customId === 'quiz_setup_modal' ? 'quiz'
+              : interaction.isModalSubmit() && interaction.customId === 'wordle_setup_modal' ? 'wordle'
+              : 'interaction';
+          return withDiscordAiContext(interaction.guildId, entryPoint, () => handleInteraction(interaction));
+      });
+      this.on('messageCreate', message => withDiscordAiContext(message.guildId, 'message', () => messageCreate(message)));
       this.on('ready', handleReady);
       
       this.on('error', (error) => {

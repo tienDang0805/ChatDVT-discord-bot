@@ -102,7 +102,7 @@ function AdminRoutes({ permissions }: { permissions: Permission[] }) {
   const { t } = useAdminCopy();
   const location = useLocation();
   const modules = allowedModules(permissions);
-  const promptNames: Record<string, string> = { 'discord-prompts': 'Discord', prompts: 'Web chat prompt', facebook: 'Facebook chat prompt' };
+  const promptNames: Record<string, string> = { 'discord-root-prompt': 'Discord root prompt', 'discord-prompts': 'Discord', prompts: 'Web chat prompt', facebook: 'Facebook chat prompt' };
   const promptTabs = Object.entries(promptNames).flatMap(([id, label]) => {
     const item = modules.find(module => module.id === id);
     return item ? [{ ...item, label }] : [];

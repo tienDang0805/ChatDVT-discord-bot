@@ -103,3 +103,8 @@
   .dvt-member-row > svg { grid-area: 1 / 4 / span 2; }
   .dvt-member-details { grid-template-columns: minmax(0, 1fr); margin-inline: 12px; }
 }
+
+@media (max-width: 560px) {
+  .dvt-ai-filter { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .dvt-ai-filter > label:first-child { grid-column: 1 / -1; }
+}

@@ -1,3 +1,4 @@
+import { CHATDVT_LANDING_URL } from '../../shared/chatdvt';
 import {
   APIEmbedField,
   ChatInputCommandInteraction,
@@ -27,6 +28,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
       name: '🧰 Tiện ích',
       value: [
         '`/help` — mở hướng dẫn này.',
+        `[Trang giới thiệu và hướng dẫn ChatDVT](${CHATDVT_LANDING_URL})`,
         '`/identity menu` — mở menu chỉnh nickname và chữ ký dùng với AI.',
         '`/identity view user:@người_dùng` — xem danh tính của một thành viên.',
         '`/search query:<câu hỏi>` — tìm thông tin mới nhất trên Google bằng Gemini.',
@@ -109,6 +111,10 @@ export async function execute(interaction: ChatInputCommandInteraction) {
       value: adminLines.join('\n'),
       inline: false,
     });
+  }
+
+  if (interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) && !isCommandDisabled('reset-chat-history')) {
+    fields.push({ name: 'Lịch sử chat', value: '`/reset-chat-history` — xóa lịch sử chat AI đã lưu của server sau khi xác nhận RESET.' });
   }
 
   const embed = new EmbedBuilder()

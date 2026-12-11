@@ -1,9 +1,11 @@
+import { measureAiAttempt } from './ai-usage';
 import { GoogleGenerativeAI, GenerativeModel, HarmCategory, HarmBlockThreshold, Part } from '@google/generative-ai';
 import { GoogleGenAI } from '@google/genai';
 import {
   GEMINI_CHAT_CONFIG,
   GEMINI_LOGIC_CONFIG,
   GEMINI_IMAGE_MODEL,
+  GEMINI_TTS_MODEL,
   GEMINI_REQUEST_TIMEOUT_MS,
   WEB_CHAT_GENERATION_CONFIG,
   WEB_CHAT_MODEL_FALLBACKS,
@@ -61,6 +63,12 @@ export async function retryWithBackoff<T>(
     }
     throw error;
   }
+}
+
+export function retryGemini<T>(
+  model: string, run: () => Promise<T>, retries = 1, delay = 800, timeoutMs = GEMINI_REQUEST_TIMEOUT_MS,
+): Promise<T> {
+  return retryWithBackoff(() => measureAiAttempt(model, () => withTimeout(run(), timeoutMs)), retries, delay, 0);
 }
 
 export interface WebChatHistoryMessage {
@@ -213,7 +221,7 @@ class GeminiCoreService {
                     ]
                   : baseContents;
 
-              const response = await retryWithBackoff(() => ai.models.generateContent({
+              const response = await retryGemini(model, () => ai.models.generateContent({
                   model,
                   contents,
                   config: {
@@ -259,7 +267,7 @@ class GeminiCoreService {
       } catch {
           try {
               const model = await this.getModel(guildId, 'chat', undefined, customApiKey);
-              const result = await retryWithBackoff(() => model.generateContent(prompt));
+              const result = await retryGemini(model.model, () => model.generateContent(prompt));
               return result.response.text();
           } catch (error: any) {
               console.error("Generate Text Error:", error);
@@ -272,7 +280,7 @@ class GeminiCoreService {
   public async generateTextWithMedia(prompt: string, mediaParts: Array<{ inlineData: { mimeType: string; data: string } }>, guildId?: string, customApiKey?: string): Promise<string> {
       try {
           const model = await this.getModel(guildId, 'chat', undefined, customApiKey);
-          const result = await retryWithBackoff(() => model.generateContent([prompt, ...mediaParts]));
+          const result = await retryGemini(model.model, () => model.generateContent([prompt, ...mediaParts]));
           return result.response.text();
       } catch (error: any) {
           console.error("Generate Text With Media Error:", error);
@@ -292,7 +300,7 @@ class GeminiCoreService {
 
           const model = await this.getModel(guildId, 'logic', config, customApiKey);
 
-          const result = await retryWithBackoff(() => model.generateContent(prompt));
+          const result = await retryGemini(model.model, () => model.generateContent(prompt));
           const text = result.response.text();
           
           let cleanText = text;
@@ -314,7 +322,7 @@ class GeminiCoreService {
       try {
           const apiKey = customApiKey || await this.getApiKey(guildId);
           const ai = new GoogleGenAI({ apiKey });
-          const result = await retryWithBackoff(() => ai.models.generateContent({
+          const result = await retryGemini(GEMINI_CHAT_CONFIG.modelName, () => ai.models.generateContent({
               model: GEMINI_CHAT_CONFIG.modelName,
               contents: prompt,
               config: { tools: [{ googleSearch: {} }] }
@@ -334,7 +342,7 @@ class GeminiCoreService {
           const apiKey = await this.getApiKey(guildId);
           const ai = new GoogleGenAI({ apiKey });
 
-          const response = await retryWithBackoff(() => ai.models.generateContent({
+          const response = await retryGemini(GEMINI_IMAGE_MODEL, () => ai.models.generateContent({
               model: GEMINI_IMAGE_MODEL,
               contents: prompt,
               config: { responseModalities: ['IMAGE'] }
@@ -360,7 +368,7 @@ class GeminiCoreService {
       try {
           const apiKey = customApiKey || await this.getApiKey(guildId);
           const ai = new GoogleGenAI({ apiKey });
-          const response = await retryWithBackoff(() => ai.models.generateContent({
+          const response = await retryGemini(model || GEMINI_CHAT_CONFIG.modelName, () => ai.models.generateContent({
               model: model || GEMINI_CHAT_CONFIG.modelName,
               contents: [
                   {
@@ -393,7 +401,7 @@ class GeminiCoreService {
       try {
           const apiKey = customApiKey || await this.getApiKey(guildId);
           const ai = new GoogleGenAI({ apiKey });
-          const response = await retryWithBackoff(() => ai.models.generateContent({
+          const response = await retryGemini(GEMINI_IMAGE_MODEL, () => ai.models.generateContent({
               model: GEMINI_IMAGE_MODEL,
               contents: prompt,
               config: { responseModalities: ['IMAGE'] }
@@ -416,7 +424,7 @@ class GeminiCoreService {
   public async generateAudioWithContext(text: string, voiceName: string = 'Kore', guildId?: string): Promise<{ success: boolean; filePath?: string; text: string; error?: string }> {
      try {
          const apiKey = await this.getApiKey(guildId);
-         const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+         const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TTS_MODEL}:generateContent?key=${apiKey}`;
          
          const payload = {
              contents: [{ parts: [{ text }] }],
@@ -428,7 +436,7 @@ class GeminiCoreService {
              }
          };
 
-         const response = await retryWithBackoff(() => axios.post(url, payload));
+         const response = await retryGemini(GEMINI_TTS_MODEL, () => axios.post(url, payload));
          const data = response.data?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
 
          if (!data) throw new Error("No audio data returned");

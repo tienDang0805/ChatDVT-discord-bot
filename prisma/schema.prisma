@@ -451,3 +451,19 @@ model CareerOutcome {
 
   @@index([date])
 }
+
+model DiscordAiAttempt {
+  id           Int      @id @default(autoincrement())
+  guildId      String
+  entryPoint   String
+  model        String
+  durationMs   Int
+  error        String?
+  inputTokens  Int?
+  outputTokens Int?
+  totalTokens  Int?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([guildId, createdAt])
+}

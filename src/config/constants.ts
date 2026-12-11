@@ -45,6 +45,8 @@ export const GEMINI_LOGIC_CONFIG = {
   }
 };
 
+export const GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts";
+
 export const GEMINI_IMAGE_MODEL = "gemini-3.1-flash-image";
 
 export const FB_PAGE_ACCESS_TOKEN = process.env.FB_PAGE_ACCESS_TOKEN || '';

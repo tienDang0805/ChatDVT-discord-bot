@@ -3,7 +3,7 @@ import { bot } from '../client';
 import { geminiService } from '../services/gemini';
 import { prisma } from '../../database/prisma';
 import { LoggerService } from '../services/logger';
-import { ADMIN_ID } from '../../config/constants';
+import { ADMIN_ID, GUILD_ID } from '../../config/constants';
 import { cuongGiaService } from '../services/cuong-gia';
 
 const IGNORE_PREFIXES = ['!', '/', '-'];
@@ -63,7 +63,9 @@ export const messageCreate = async (message: Message) => {
     });
   }
 
-  if (ADMIN_ID && message.mentions.users.has(ADMIN_ID)) {
+  const addressedToBot = Boolean(bot.user && message.mentions.has(bot.user));
+  const internalGuild = Boolean(GUILD_ID && message.guildId === GUILD_ID);
+  if (internalGuild && !addressedToBot && ADMIN_ID && message.mentions.users.has(ADMIN_ID)) {
     const stopTyping = startTypingLoop(message.channel);
     try {
         const replyContent = await geminiService.generateAutoReply(message);
@@ -96,7 +98,7 @@ export const messageCreate = async (message: Message) => {
 
   // --- LEGACY LOGIC RESTORATION ---
   const lowerContent = message.content.toLowerCase();
- if (lowerContent === 'hi' || lowerContent === 'hello' || lowerContent === 'hé lô') {
+ if (internalGuild && !addressedToBot && ['hi', 'hello', 'hé lô'].includes(lowerContent)) {
     try {
         await message.reply({
             content: `Tại sao lương ${GIA_BAO_MENTION} lại thấp hơn Hào vậy?`,

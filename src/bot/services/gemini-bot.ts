@@ -3,9 +3,10 @@ import { cleanContent, MessageType, type Message } from 'discord.js';
 import axios from 'axios';
 import { ADMIN_ID, GEMINI_LOGIC_CONFIG, DEFAULT_SYSTEM_PROMPT } from '../../config/constants';
 import { prisma } from '../../database/prisma';
+import { asksForHiddenInstructions, composeDiscordInstructions, defaultDiscordRootPrompt, discordIntroduction, readDiscordRootPrompt, withoutProactiveIntroduction, type DiscordRootPrompt } from './discord-root-prompt';
 import { userIdentityService } from './identity';
 import { LoggerService } from './logger';
-import { geminiCore, retryWithBackoff, WebChatHistoryMessage } from '../../shared/services/gemini-core';
+import { geminiCore, retryGemini, WebChatHistoryMessage } from '../../shared/services/gemini-core';
 
 // Helper to escape markdown
 function escapeMarkdown(text: string): string {
@@ -44,16 +45,17 @@ function buildSanitizedHistory(
 ): WebChatHistoryMessage[] {
     const raw: WebChatHistoryMessage[] = [];
     for (const log of [...logs].reverse()) {
-        if (log.content && log.content.trim() !== '') {
+        if (discordIntroduction(log.content ?? '', defaultDiscordRootPrompt)) continue;
+        const input = withoutProactiveIntroduction(log.content ?? '');
+        const output = withoutProactiveIntroduction(log.response ?? '');
+        if (input && output) {
             const userPrefix = log.username ? `[${log.username}]: ` : '';
-            const text = `${userPrefix}${log.content.trim()}`;
+            const text = `${userPrefix}${input}`;
             raw.push({
                 role: 'user',
                 content: text.length > maxChars ? `${text.slice(0, maxChars)}...` : text,
             });
-        }
-        if (log.response && log.response.trim() !== '') {
-            const resp = log.response.trim();
+            const resp = output;
             raw.push({
                 role: 'model',
                 content: resp.length > maxChars ? `${resp.slice(0, maxChars)}...` : resp,
@@ -78,7 +80,7 @@ function buildSanitizedHistory(
 }
 
 class GeminiBotService {
-  private promptConfigCache = new Map<string, { value: string; timestamp: number }>();
+  private promptConfigCache = new Map<string, { value: { server: string; legacy: string }; timestamp: number }>();
 
   constructor() {}
 
@@ -95,10 +97,10 @@ class GeminiBotService {
   }
 
   // --- Dynamic System Prompt ---
-  public async getSystemPrompt(guildId: string, userId: string, feature: string = 'global'): Promise<string> {
+  public async getSystemPrompt(guildId: string, userId: string, feature: string = 'global', root?: DiscordRootPrompt): Promise<string> {
     const baseCacheKey = `${guildId || 'global'}:${feature}`;
     const cachedBase = this.promptConfigCache.get(baseCacheKey);
-    const [{ nickname, signature }, baseCompiledPrompt] = await Promise.all([
+    const [{ nickname, signature }, compiled, defaults] = await Promise.all([
         userIdentityService.getIdentityForPrompt(userId),
         cachedBase && Date.now() - cachedBase.timestamp < PROMPT_CACHE_TTL_MS
             ? Promise.resolve(cachedBase.value)
@@ -106,13 +108,15 @@ class GeminiBotService {
                   this.promptConfigCache.set(baseCacheKey, { value: compiled, timestamp: Date.now() });
                   return compiled;
               }),
+        root ?? readDiscordRootPrompt(),
     ]);
 
-    return this.formatSystemPrompt(baseCompiledPrompt, userId, nickname, signature);
+    return this.formatSystemPrompt(composeDiscordInstructions(defaults, compiled.server, compiled.legacy), userId, nickname, signature);
   }
 
   public async previewSystemPrompt(guildId: string, feature: string): Promise<string> {
-    return this.formatSystemPrompt(await this.compileBaseGuildPrompt(guildId, feature, false), 'preview_user');
+    const [compiled, root] = await Promise.all([this.compileBaseGuildPrompt(guildId, feature), readDiscordRootPrompt()]);
+    return this.formatSystemPrompt(composeDiscordInstructions(root, compiled.server, compiled.legacy), 'preview_user');
   }
 
   private formatSystemPrompt(baseCompiledPrompt: string, userId: string, nickname?: string | null, signature?: string | null): string {
@@ -121,12 +125,14 @@ class GeminiBotService {
     if (signature) userContext += `\nBio: ${signature}`;
 
     const coreRules = `\n# CÁC QUY TẮC BẤT BIẾN:\n${process.env.CORE_RULES || ''}`;
-    return `${baseCompiledPrompt}\n${userContext}\n${coreRules}`;
+    return `${baseCompiledPrompt}\n${withoutProactiveIntroduction(userContext)}\n${withoutProactiveIntroduction(coreRules)}`;
   }
 
-  private async compileBaseGuildPrompt(guildId: string, feature: string, persistDefaults = true): Promise<string> {
+  private async compileBaseGuildPrompt(guildId: string, feature: string): Promise<{ server: string; legacy: string }> {
     let finalPromptData: any = null;
     let personaData: any = null;
+    let guildPromptData: unknown = null;
+    let isGuildPersona = false;
 
     const [guildConfig, globalBotConfig, personaBotConfig] = await Promise.all([
         guildId ? prisma.guildConfig.findUnique({ where: { guildId } }) : Promise.resolve(null),
@@ -138,8 +144,8 @@ class GeminiBotService {
     if (guildConfig) {
         try {
             const prompts = JSON.parse(guildConfig.systemPrompts) as any;
-            if (prompts && prompts[feature]) {
-                const featureData = prompts[feature];
+            if (prompts && (prompts[feature] || prompts.global)) {
+                const featureData = prompts[feature] || prompts.global;
                 if (typeof featureData === 'string' && featureData.trim() !== "") {
                      finalPromptData = featureData;
                 } else if (typeof featureData === 'object' && Object.keys(featureData).length > 0) {
@@ -151,11 +157,16 @@ class GeminiBotService {
         }
         try {
             const modules = JSON.parse(guildConfig.activeModules) as any;
-            if (modules && modules.persona) personaData = modules.persona;
+            if (modules && modules.persona) {
+                personaData = modules.persona;
+                isGuildPersona = true;
+            }
         } catch (e) {
             console.error("Error parsing guild persona info:", e);
         }
     }
+
+    guildPromptData = finalPromptData;
 
     // 2. Fallback to Global Bot Config
     if (!finalPromptData) {
@@ -171,9 +182,6 @@ class GeminiBotService {
                 imageAnalysis: "Analyze this image."
              };
              systemPrompts = JSON.stringify(defaults);
-             if (persistDefaults) {
-                 await prisma.botConfig.create({ data: { key: 'global', systemPrompts, features: '{}' } });
-             }
         }
         try {
             const prompts = JSON.parse(systemPrompts) as any;
@@ -211,7 +219,7 @@ class GeminiBotService {
         return md;
     };
 
-    let compiledPromptText = compileToMarkdown(finalPromptData);
+    const compiledPromptText = compileToMarkdown(finalPromptData);
     let personaContext = "";
 
     if (!personaData) {
@@ -234,16 +242,22 @@ class GeminiBotService {
 - Giọng văn (Cách bạn giao tiếp?): ${personaData.writing_style || "Tự nhiên"}`;
     }
 
-    return `${compiledPromptText}${personaContext}`;
+    return {
+        server: [guildPromptData ? compiledPromptText : '', isGuildPersona ? personaContext : ''].filter(Boolean).join('\n'),
+        legacy: [guildPromptData ? '' : compiledPromptText, isGuildPersona ? '' : personaContext].filter(Boolean).join('\n'),
+    };
   }
 
   // --- Chat Logic ---
   public async generateResponse(guildId: string, userId: string, username: string, messageContent: string, message?: any): Promise<string> {
       try {
-          void LoggerService.debug(`[UserID: ${userId}] Message: "${messageContent}"`).catch(() => {});
+          if (asksForHiddenInstructions(messageContent)) return 'Phần cài đặt nội bộ thì mình giữ riêng nha.';
+          const root = await readDiscordRootPrompt();
+          const introduction = discordIntroduction(messageContent, root);
+          if (introduction) return introduction;
 
           const [systemInstruction, logs] = await Promise.all([
-              this.getSystemPrompt(guildId, userId),
+              this.getSystemPrompt(guildId, userId, 'global', root),
               prisma.chatLog.findMany({
                   where: { guildId },
                   orderBy: { createdAt: 'desc' },
@@ -275,11 +289,12 @@ class GeminiBotService {
                       parts: [{ text: systemInstruction }],
                   },
               });
-              const result = await retryWithBackoff(() => chatSession.sendMessage(parts));
+              const result = await retryGemini(model.model, () => chatSession.sendMessage(parts));
               responseText = result.response.text();
           }
 
-          void LoggerService.info(`Generative Response Success`, { length: responseText.length, preview: responseText.substring(0, 50) }).catch(() => {});
+          responseText = withoutProactiveIntroduction(responseText) || 'Bạn muốn mình giúp gì nè?';
+          void LoggerService.info('Generative Response Success', { length: responseText.length }).catch(() => {});
           
           let cleanResponse = responseText;
           if (message && message.channel) {
@@ -361,7 +376,7 @@ class GeminiBotService {
               maxOutputTokens: 2048,
               temperature: 0.9,
           });
-          const responseText = fallbackResult.text;
+          const responseText = withoutProactiveIntroduction(fallbackResult.text) || 'Bạn muốn mình xem phần nào trong tệp nè?';
 
           let cleanResponse = responseText;
           if (message && message.channel) {
@@ -406,17 +421,10 @@ class GeminiBotService {
               orderBy: { createdAt: 'desc' },
               take: 10
           });
-          const history: any[] = [];
-          logs.reverse().forEach(log => {
-               if (log.content) {
-                    const userPrefix = log.username ? `[${log.username}]: ` : "";
-                    history.push({ role: 'user', parts: [{ text: `${userPrefix}${log.content}` }] });
-               }
-               if (log.response) {
-                    history.push({ role: 'model', parts: [{ text: log.response }] });
-               }
-          });
-          
+          const history = buildSanitizedHistory(logs).map(turn => ({
+              role: turn.role, parts: [{ text: turn.content }],
+          }));
+
            const userDetails = {
               role: 'user',
               parts: [
@@ -426,7 +434,7 @@ class GeminiBotService {
            };
 
            const model = await geminiCore.getModel(guildId, 'chat');
-           const result = await retryWithBackoff(() => model.generateContent({
+           const result = await retryGemini(model.model, () => model.generateContent({
                systemInstruction,
                contents: [
                    ...history as any, 
@@ -434,7 +442,7 @@ class GeminiBotService {
                ]
            }));
 
-           const text = result.response.text();
+           const text = withoutProactiveIntroduction(result.response.text()) || 'Bạn muốn mình xem chi tiết nào trong ảnh nè?';
            await prisma.chatLog.create({
               data: {
                   guildId, userId, username: 'User', content: `[IMAGE] ${caption}`, response: text, type: 'image'
@@ -463,7 +471,7 @@ class GeminiBotService {
 
           const systemInstruction = await this.getSystemPrompt(guildId, userId);
           const model = await geminiCore.getModel(guildId, 'chat');
-          const result = await retryWithBackoff(() => model.generateContent({
+          const result = await retryGemini(model.model, () => model.generateContent({
              systemInstruction: {
                 role: 'system',
                 parts: [{ text: systemInstruction }]
@@ -477,7 +485,7 @@ class GeminiBotService {
              }]
           }));
           
-          const text = result.response.text();
+          const text = withoutProactiveIntroduction(result.response.text()) || 'Bạn muốn mình xem chi tiết nào trong video nè?';
           await prisma.chatLog.create({
               data: {
                 guildId, userId, username: 'User', content: `[VIDEO] ${caption}`, response: text, type: 'video'
@@ -503,7 +511,7 @@ class GeminiBotService {
 
           const systemInstruction = await this.getSystemPrompt(guildId, userId);
           const model = await geminiCore.getModel(guildId, 'chat');
-          const result = await retryWithBackoff(() => model.generateContent({
+          const result = await retryGemini(model.model, () => model.generateContent({
              systemInstruction: {
                 role: 'system',
                 parts: [{ text: systemInstruction }]
@@ -517,7 +525,7 @@ class GeminiBotService {
              }]
           }));
           
-          return result.response.text();
+          return withoutProactiveIntroduction(result.response.text()) || 'Bạn muốn mình nghe đoạn nào nè?';
      } catch (error: any) {
          console.error("Audio Analysis Error:", error);
          throw new Error(`Lỗi phân tích audio: ${error.message}`);
@@ -537,7 +545,11 @@ class GeminiBotService {
       error?: string;
   }> {
       try {
-           const systemInstruction = await this.getSystemPrompt(guildId, userId);
+           if (asksForHiddenInstructions(query)) return { success: true, response: 'Phần cài đặt nội bộ thì mình giữ riêng nha.' };
+           const root = await readDiscordRootPrompt();
+           const introduction = discordIntroduction(query, root);
+           if (introduction) return { success: true, response: introduction };
+           const systemInstruction = await this.getSystemPrompt(guildId, userId, 'global', root);
 
            // Keep search context scoped to the current user. Guild-wide history can
            // leak another member's prompt or a previous malformed tool response.
@@ -550,12 +562,11 @@ class GeminiBotService {
            const recentContext = logs
                .reverse()
                .flatMap(log => {
-                   const entries: string[] = [];
-                   if (log.content) entries.push(`Người dùng: ${log.content}`);
-                   if (log.response && !/^\s*\/tool\b/i.test(log.response)) {
-                       entries.push(`Trợ lý: ${log.response}`);
-                   }
-                   return entries;
+                   if (discordIntroduction(log.content, defaultDiscordRootPrompt)) return [];
+                   const input = withoutProactiveIntroduction(log.content);
+                   const output = withoutProactiveIntroduction(log.response);
+                   return input && output && !/^\s*\/tool\b/i.test(output)
+                       ? [`Người dùng: ${input}`, `Trợ lý: ${output}`] : [];
                })
                .join('\n');
 
@@ -570,7 +581,7 @@ Hãy dùng Google Search để kiểm tra thông tin và trả lời câu hỏi 
            // Use the current @google/genai grounding API. The legacy SDK could
            // serialize a Google Search tool call as visible text (for example /tool ...).
            const result = await geminiCore.generateWithSearch(prompt, guildId);
-           const responseText = result.text.trim();
+           const responseText = withoutProactiveIntroduction(result.text);
 
            if (!responseText || /^\/tool\b/i.test(responseText)) {
                throw new Error('Gemini returned an internal tool call instead of a final response');
@@ -616,7 +627,7 @@ Hãy dùng Google Search để kiểm tra thông tin và trả lời câu hỏi 
               temperature: 0.8,
           });
 
-          return result.text;
+          return withoutProactiveIntroduction(result.text) || 'Mình chưa tóm tắt được đoạn chat này.';
       } catch (error: any) {
           console.error("Summarize Error:", error);
           if (error.message?.includes('503')) return "Server AI đang quá tải, vui lòng thử lại sau 1 chút.";
@@ -682,7 +693,7 @@ Hãy dùng Google Search để kiểm tra thông tin và trả lời câu hỏi 
       try {
            const pkModel = await geminiCore.getModel(guildId, 'logic', { ...GEMINI_LOGIC_CONFIG.generationConfig, responseMimeType: "application/json" });
            
-           const result = await retryWithBackoff(() => pkModel.generateContent(prompt));
+           const result = await retryGemini(pkModel.model, () => pkModel.generateContent(prompt));
            const text = result.response.text();
            return JSON.parse(text);
       } catch (error: any) {

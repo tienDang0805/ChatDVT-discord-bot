@@ -1,3 +1,4 @@
+import { RESET_CHAT_MODAL, submitChatHistoryReset } from '../commands/reset-chat-history';
 import { Interaction, InteractionType, ButtonInteraction, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle } from 'discord.js';
 import { userIdentityService } from '../services/identity';
 import { quizService } from '../services/quiz';
@@ -231,6 +232,11 @@ export async function handleInteraction(interaction: Interaction) {
       }
 
       if (interaction.type === InteractionType.ModalSubmit) {
+          if (interaction.customId === RESET_CHAT_MODAL) {
+              await submitChatHistoryReset(interaction);
+              return;
+          }
+
           if (interaction.customId === 'identity_modal') {
               await interaction.deferReply({ ephemeral: true });
               const nickname = interaction.fields.getTextInputValue('nickname_input');

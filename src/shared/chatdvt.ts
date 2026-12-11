@@ -12,6 +12,8 @@ export const CHATDVT_META = {
   },
 };
 
+export const CHATDVT_LANDING_URL = 'https://devtiendang.blog/discord';
+
 export const CHATDVT_HISTORY_PATH = '/blog/chatdvt-phan-1';
 export const CHATDVT_HISTORY_DESCRIPTION = 'Lịch sử ChatDVT, AI chatbot do Đặng Văn Tiến phát triển: từ trò đùa trong nhóm 8D trên Telegram, qua Google Apps Script và Gemini, đến Discord.js và triển khai trên cloud.';
 export const CHATDVT_ARTICLE_SUBJECT = {

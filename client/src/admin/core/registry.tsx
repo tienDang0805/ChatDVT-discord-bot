@@ -1,6 +1,6 @@
 import { lazy, type ComponentType } from 'react';
 import {
-  Activity, Bell, Bot, Briefcase, HelpCircle, FileDown, Globe2, LayoutGrid, LineChart, MessageSquare,
+  Activity, BarChart3, Bell, Bot, Briefcase, HelpCircle, FileDown, Globe2, LayoutGrid, LineChart, MessageSquare,
   Newspaper, Server, Settings, Sliders, Terminal, Users, type LucideIcon,
 } from 'lucide-react';
 
@@ -22,7 +22,9 @@ const Notifications = lazy(() => import('../../features/admin/notifications/page
 const ChatDvtHome = lazy(() => import('../modules/chatdvt/ChatDvtHome').then(page => ({ default: page.ChatDvtHome })));
 const DiscordServers = lazy(() => import('../modules/chatdvt/DiscordDirectory').then(page => ({ default: page.DiscordServers })));
 const DiscordMembers = lazy(() => import('../modules/chatdvt/DiscordDirectory').then(page => ({ default: page.DiscordMembers })));
+const DiscordAiUsage = lazy(() => import('../modules/chatdvt/DiscordAiUsage').then(page => ({ default: page.DiscordAiUsage })));
 const DiscordQuiz = lazy(() => import('../modules/chatdvt/DiscordQuiz').then(page => ({ default: page.DiscordQuiz })));
+const DiscordRootPrompt = lazy(() => import('../modules/chatdvt/DiscordRootPrompt').then(page => ({ default: page.DiscordRootPrompt })));
 const DiscordPrompts = lazy(() => import('../modules/chatdvt/DiscordPrompts').then(page => ({ default: page.DiscordPrompts })));
 const Conversations = lazy(() => import('../modules/chatdvt/ChatDvt').then(page => ({ default: page.Conversations })));
 const BotConfiguration = lazy(() => import('../modules/chatdvt/ChatDvt').then(page => ({ default: page.BotConfiguration })));
@@ -55,10 +57,12 @@ export const registry: AdminModule[] = [
   { ...defaults, id: 'chatdvt-home', label: 'ChatDVT', route: '/admin/chatdvt', workspace: 'chatdvt', icon: MessageSquare, component: ChatDvtHome, navigation: false },
   { ...defaults, id: 'discord-servers', label: 'Discord servers', route: '/admin/chatdvt/servers', workspace: 'chatdvt', icon: Server, component: DiscordServers },
   { ...defaults, id: 'discord-members', label: 'Member personas', route: '/admin/chatdvt/members', workspace: 'chatdvt', icon: Users, component: DiscordMembers },
+  { ...defaults, id: 'discord-ai-usage', label: 'AI tokens and errors', route: '/admin/chatdvt/ai-usage', workspace: 'chatdvt', icon: BarChart3, component: DiscordAiUsage },
   { ...defaults, id: 'discord-quiz', label: 'Discord Quiz history', route: '/admin/chatdvt/quiz', workspace: 'chatdvt', icon: HelpCircle, component: DiscordQuiz },
   { ...defaults, id: 'conversations', label: 'Conversations', route: '/admin/chatdvt/conversations', workspace: 'chatdvt', icon: MessageSquare, component: Conversations },
   { ...defaults, id: 'prompts', label: 'Prompt studio', route: '/admin/chatdvt/prompts', workspace: 'chatdvt', icon: Terminal, component: WebPrompt, retained: true },
   { ...defaults, id: 'facebook', label: 'Facebook chat prompt', route: '/admin/chatdvt/prompts/facebook', workspace: 'chatdvt', icon: Terminal, component: FacebookPrompt, navigation: false, retained: true },
+  { ...defaults, id: 'discord-root-prompt', label: 'Discord root prompt', route: '/admin/chatdvt/prompts/discord-root', workspace: 'chatdvt', icon: Terminal, component: DiscordRootPrompt, navigation: false },
   { ...defaults, id: 'discord-prompts', label: 'Discord system prompts', route: '/admin/chatdvt/prompts/discord', workspace: 'chatdvt', icon: Terminal, component: DiscordPrompts, navigation: false },
   { ...defaults, id: 'configuration', label: 'Bot configuration', route: '/admin/chatdvt/configuration', workspace: 'chatdvt', icon: Bot, component: BotConfiguration },
   { ...defaults, id: 'notifications', label: 'Notifications', route: '/admin/chatdvt/notifications', workspace: 'chatdvt', icon: Bell, component: Notifications, retained: true },

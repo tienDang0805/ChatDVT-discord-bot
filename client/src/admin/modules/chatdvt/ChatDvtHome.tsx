@@ -14,6 +14,7 @@ type Usage = {
 
 const usageTypes: Record<string, string> = { chat: 'Text chat', image: 'Image analysis', video: 'Video analysis', voice: 'Voice', search: 'Web search' };
 const tools = [
+  { path: 'ai-usage', label: 'AI tokens and errors', icon: BarChart3 },
   { path: 'quiz', label: 'Discord Quiz history', icon: HelpCircle },
   { path: 'members', label: 'Member personas', icon: Users },
   { path: 'prompts/discord', label: 'Discord system prompts', icon: Terminal },
