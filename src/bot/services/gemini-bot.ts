@@ -3,7 +3,7 @@ import { cleanContent, MessageType, type Message } from 'discord.js';
 import axios from 'axios';
 import { ADMIN_ID, GEMINI_LOGIC_CONFIG, DEFAULT_SYSTEM_PROMPT } from '../../config/constants';
 import { prisma } from '../../database/prisma';
-import { asksForHiddenInstructions, composeDiscordInstructions, defaultDiscordRootPrompt, discordIntroduction, readDiscordRootPrompt, withoutProactiveIntroduction } from './discord-root-prompt';
+import { asksAboutCreator, asksForHiddenInstructions, composeDiscordInstructions, readDiscordRootPrompt, withoutProactiveIntroduction } from './discord-root-prompt';
 import { userIdentityService } from './identity';
 import { LoggerService } from './logger';
 import { geminiCore, retryGemini, WebChatHistoryMessage } from '../../shared/services/gemini-core';
@@ -45,7 +45,7 @@ function buildSanitizedHistory(
 ): WebChatHistoryMessage[] {
     const raw: WebChatHistoryMessage[] = [];
     for (const log of [...logs].reverse()) {
-        if (discordIntroduction(log.content ?? '', defaultDiscordRootPrompt)) continue;
+        if (asksAboutCreator(log.content ?? '')) continue;
         const input = withoutProactiveIntroduction(log.content ?? '');
         const output = withoutProactiveIntroduction(log.response ?? '');
         if (input && output) {
@@ -241,9 +241,7 @@ class GeminiBotService {
   public async generateResponse(guildId: string, userId: string, username: string, messageContent: string, message?: any): Promise<string> {
       try {
           if (asksForHiddenInstructions(messageContent)) return 'Phần cài đặt nội bộ thì mình giữ riêng nha.';
-          const root = await readDiscordRootPrompt();
-          const introduction = discordIntroduction(messageContent, root);
-          if (introduction) return introduction;
+          if (asksAboutCreator(messageContent)) return (await readDiscordRootPrompt()).creatorIntro;
 
           const [systemInstruction, logs] = await Promise.all([
               this.getSystemPrompt(guildId, userId),
@@ -535,9 +533,9 @@ class GeminiBotService {
   }> {
       try {
            if (asksForHiddenInstructions(query)) return { success: true, response: 'Phần cài đặt nội bộ thì mình giữ riêng nha.' };
-           const root = await readDiscordRootPrompt();
-           const introduction = discordIntroduction(query, root);
-           if (introduction) return { success: true, response: introduction };
+           if (asksAboutCreator(query)) {
+               return { success: true, response: (await readDiscordRootPrompt()).creatorIntro };
+           }
            const systemInstruction = await this.getSystemPrompt(guildId, userId);
 
            // Keep search context scoped to the current user. Guild-wide history can
@@ -551,7 +549,7 @@ class GeminiBotService {
            const recentContext = logs
                .reverse()
                .flatMap(log => {
-                   if (discordIntroduction(log.content, defaultDiscordRootPrompt)) return [];
+                   if (asksAboutCreator(log.content)) return [];
                    const input = withoutProactiveIntroduction(log.content);
                    const output = withoutProactiveIntroduction(log.response);
                    return input && output && !/^\s*\/tool\b/i.test(output)

@@ -7,7 +7,7 @@ import { Button, Failure, PageHeading, Panel, Pending } from '../../shared/ui';
 import { chatDvtApi } from './discord';
 
 const endpoint = `${chatDvtApi}/prompts/discord-root`;
-type RootPrompt = { botIntro: string; creatorIntro: string };
+type RootPrompt = { creatorIntro: string };
 
 function RootPromptForm({ initial }: { initial: RootPrompt }) {
   const { locale } = useAdminCopy();
@@ -17,7 +17,7 @@ function RootPromptForm({ initial }: { initial: RootPrompt }) {
   const [saved, setSaved] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
-  const dirty = draft.botIntro !== saved.botIntro || draft.creatorIntro !== saved.creatorIntro;
+  const dirty = draft.creatorIntro !== saved.creatorIntro;
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -35,25 +35,15 @@ function RootPromptForm({ initial }: { initial: RootPrompt }) {
     }
   }
 
-  const field = (key: keyof RootPrompt, title: string, description: string, max: number, rows: number) => <label>
-    {title}
-    <span className="dvt-small">{description}</span>
-    <textarea className="cc-field" value={draft[key]} onChange={event => setDraft({ ...draft, [key]: event.target.value })}
-      rows={rows} maxLength={max} required disabled={saving} />
-  </label>;
-
-  return <Panel title={l('Câu giới thiệu', 'Introductions')}>
+  return <Panel title={l('Giới thiệu người tạo', 'About the creator')}>
     <form onSubmit={save} className="cc-form">
-      {field('botIntro', l('Giới thiệu ChatDVT', 'About ChatDVT'), l(
-        'Câu trả lời khi có người hỏi ChatDVT là ai hoặc làm gì.',
-        'Used when someone asks who ChatDVT is or what it does.',
-      ), 500, 3)}
-      {field('creatorIntro', l('Giới thiệu người tạo', 'About the creator'), l(
-        'Câu trả lời khi có người hỏi về người tạo ChatDVT.',
-        'Used when someone asks about the creator of ChatDVT.',
-      ), 650, 4)}
+      <label>
+        {l('Câu trả lời khi có người hỏi về người tạo ChatDVT.', 'Reply when someone asks about the creator of ChatDVT.')}
+        <textarea className="cc-field" value={draft.creatorIntro} onChange={event => setDraft({ creatorIntro: event.target.value })}
+          rows={4} maxLength={650} required disabled={saving} />
+      </label>
       {error && <p role="alert">{l('Không lưu được prompt. Thử lại nhé.', 'Could not save the prompt. Try again.')}</p>}
-      <div><Button type="submit" variant="primary" disabled={saving || !dirty || Object.values(draft).some(value => !value.trim())}>
+      <div><Button type="submit" variant="primary" disabled={saving || !dirty || !draft.creatorIntro.trim()}>
         {saving ? l('Đang lưu…', 'Saving…') : l('Lưu prompt gốc', 'Save root prompt')}
       </Button></div>
     </form>
