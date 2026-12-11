@@ -118,6 +118,12 @@ jobs:
             # 2. Go to project folder
             cd /var/www/ChatDVT-discord-bot
 
+            # Uploads overwrite files, so remove these retired product artifacts explicitly.
+            rm -f -- client/dist/apps/td-livecaptionandtrans/index.html \
+              client/dist/en/apps/td-livecaptionandtrans/index.html \
+              client/dist/images/apps/td-livecaptionandtrans-pip.png \
+              client/dist/images/apps/td-livecaptionandtrans-promo.png
+
             # 4. Install Output Dependencies (Only Production)
             npm install --production
 
