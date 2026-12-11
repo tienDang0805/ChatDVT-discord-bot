@@ -7,7 +7,7 @@ import { Button, Failure, PageHeading, Panel, Pending } from '../../shared/ui';
 import { chatDvtApi } from './discord';
 
 const endpoint = `${chatDvtApi}/prompts/discord-root`;
-type RootPrompt = { style: string; botIntro: string; creatorIntro: string };
+type RootPrompt = { botIntro: string; creatorIntro: string };
 
 function RootPromptForm({ initial }: { initial: RootPrompt }) {
   const { locale } = useAdminCopy();
@@ -17,7 +17,7 @@ function RootPromptForm({ initial }: { initial: RootPrompt }) {
   const [saved, setSaved] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
-  const dirty = draft.style !== saved.style || draft.botIntro !== saved.botIntro || draft.creatorIntro !== saved.creatorIntro;
+  const dirty = draft.botIntro !== saved.botIntro || draft.creatorIntro !== saved.creatorIntro;
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -42,12 +42,8 @@ function RootPromptForm({ initial }: { initial: RootPrompt }) {
       rows={rows} maxLength={max} required disabled={saving} />
   </label>;
 
-  return <Panel title={l('Cách nói và câu giới thiệu', 'Voice and introductions')}>
+  return <Panel title={l('Câu giới thiệu', 'Introductions')}>
     <form onSubmit={save} className="cc-form">
-      {field('style', l('Giọng mặc định', 'Default tone'), l(
-        'Áp dụng khi server chưa có chỉ dẫn riêng cho cách nói hoặc vai trò.',
-        'Applies when a server does not specify its own tone or role.',
-      ), 6000, 6)}
       {field('botIntro', l('Giới thiệu ChatDVT', 'About ChatDVT'), l(
         'Câu trả lời khi có người hỏi ChatDVT là ai hoặc làm gì.',
         'Used when someone asks who ChatDVT is or what it does.',

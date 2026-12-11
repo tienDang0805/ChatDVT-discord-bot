@@ -3,7 +3,7 @@ import { cleanContent, MessageType, type Message } from 'discord.js';
 import axios from 'axios';
 import { ADMIN_ID, GEMINI_LOGIC_CONFIG, DEFAULT_SYSTEM_PROMPT } from '../../config/constants';
 import { prisma } from '../../database/prisma';
-import { asksForHiddenInstructions, composeDiscordInstructions, defaultDiscordRootPrompt, discordIntroduction, readDiscordRootPrompt, withoutProactiveIntroduction, type DiscordRootPrompt } from './discord-root-prompt';
+import { asksForHiddenInstructions, composeDiscordInstructions, defaultDiscordRootPrompt, discordIntroduction, readDiscordRootPrompt, withoutProactiveIntroduction } from './discord-root-prompt';
 import { userIdentityService } from './identity';
 import { LoggerService } from './logger';
 import { geminiCore, retryGemini, WebChatHistoryMessage } from '../../shared/services/gemini-core';
@@ -80,7 +80,7 @@ function buildSanitizedHistory(
 }
 
 class GeminiBotService {
-  private promptConfigCache = new Map<string, { value: { server: string; legacy: string }; timestamp: number }>();
+  private promptConfigCache = new Map<string, { value: string; timestamp: number }>();
 
   constructor() {}
 
@@ -97,10 +97,10 @@ class GeminiBotService {
   }
 
   // --- Dynamic System Prompt ---
-  public async getSystemPrompt(guildId: string, userId: string, feature: string = 'global', root?: DiscordRootPrompt): Promise<string> {
+  public async getSystemPrompt(guildId: string, userId: string, feature: string = 'global'): Promise<string> {
     const baseCacheKey = `${guildId || 'global'}:${feature}`;
     const cachedBase = this.promptConfigCache.get(baseCacheKey);
-    const [{ nickname, signature }, compiled, defaults] = await Promise.all([
+    const [{ nickname, signature }, compiled] = await Promise.all([
         userIdentityService.getIdentityForPrompt(userId),
         cachedBase && Date.now() - cachedBase.timestamp < PROMPT_CACHE_TTL_MS
             ? Promise.resolve(cachedBase.value)
@@ -108,15 +108,14 @@ class GeminiBotService {
                   this.promptConfigCache.set(baseCacheKey, { value: compiled, timestamp: Date.now() });
                   return compiled;
               }),
-        root ?? readDiscordRootPrompt(),
     ]);
 
-    return this.formatSystemPrompt(composeDiscordInstructions(defaults, compiled.server, compiled.legacy), userId, nickname, signature);
+    return this.formatSystemPrompt(composeDiscordInstructions(compiled), userId, nickname, signature);
   }
 
   public async previewSystemPrompt(guildId: string, feature: string): Promise<string> {
-    const [compiled, root] = await Promise.all([this.compileBaseGuildPrompt(guildId, feature), readDiscordRootPrompt()]);
-    return this.formatSystemPrompt(composeDiscordInstructions(root, compiled.server, compiled.legacy), 'preview_user');
+    const compiled = await this.compileBaseGuildPrompt(guildId, feature);
+    return this.formatSystemPrompt(composeDiscordInstructions(compiled), 'preview_user');
   }
 
   private formatSystemPrompt(baseCompiledPrompt: string, userId: string, nickname?: string | null, signature?: string | null): string {
@@ -128,11 +127,9 @@ class GeminiBotService {
     return `${baseCompiledPrompt}\n${withoutProactiveIntroduction(userContext)}\n${withoutProactiveIntroduction(coreRules)}`;
   }
 
-  private async compileBaseGuildPrompt(guildId: string, feature: string): Promise<{ server: string; legacy: string }> {
+  private async compileBaseGuildPrompt(guildId: string, feature: string): Promise<string> {
     let finalPromptData: any = null;
     let personaData: any = null;
-    let guildPromptData: unknown = null;
-    let isGuildPersona = false;
 
     const [guildConfig, globalBotConfig, personaBotConfig] = await Promise.all([
         guildId ? prisma.guildConfig.findUnique({ where: { guildId } }) : Promise.resolve(null),
@@ -157,16 +154,11 @@ class GeminiBotService {
         }
         try {
             const modules = JSON.parse(guildConfig.activeModules) as any;
-            if (modules && modules.persona) {
-                personaData = modules.persona;
-                isGuildPersona = true;
-            }
+            if (modules && modules.persona) personaData = modules.persona;
         } catch (e) {
             console.error("Error parsing guild persona info:", e);
         }
     }
-
-    guildPromptData = finalPromptData;
 
     // 2. Fallback to Global Bot Config
     if (!finalPromptData) {
@@ -242,10 +234,7 @@ class GeminiBotService {
 - Giọng văn (Cách bạn giao tiếp?): ${personaData.writing_style || "Tự nhiên"}`;
     }
 
-    return {
-        server: [guildPromptData ? compiledPromptText : '', isGuildPersona ? personaContext : ''].filter(Boolean).join('\n'),
-        legacy: [guildPromptData ? '' : compiledPromptText, isGuildPersona ? '' : personaContext].filter(Boolean).join('\n'),
-    };
+    return `${compiledPromptText}${personaContext}`;
   }
 
   // --- Chat Logic ---
@@ -257,7 +246,7 @@ class GeminiBotService {
           if (introduction) return introduction;
 
           const [systemInstruction, logs] = await Promise.all([
-              this.getSystemPrompt(guildId, userId, 'global', root),
+              this.getSystemPrompt(guildId, userId),
               prisma.chatLog.findMany({
                   where: { guildId },
                   orderBy: { createdAt: 'desc' },
@@ -549,7 +538,7 @@ class GeminiBotService {
            const root = await readDiscordRootPrompt();
            const introduction = discordIntroduction(query, root);
            if (introduction) return { success: true, response: introduction };
-           const systemInstruction = await this.getSystemPrompt(guildId, userId, 'global', root);
+           const systemInstruction = await this.getSystemPrompt(guildId, userId);
 
            // Keep search context scoped to the current user. Guild-wide history can
            // leak another member's prompt or a previous malformed tool response.
